@@ -147,24 +147,41 @@ theorem godlike_necessarily_exists {W E : Type} (S : GodelScottSystem W E) (w : 
   exact ⟨hBoxW, hBoxW w (S.F.refl w)⟩
 
 /--
+Gödel's original 1970 axiom bundle (using `NE1970`, where `RawEssence1970` omits `φ x w`).
+Notice it does NOT assume any God-like entity exists; existence of a witness at some
+accessible world is derived directly from `A1`–`A3`, which then triggers `False`.
+-/
+structure Godel1970System (W E : Type) where
+  F : S5Frame W
+  Pos : MProperty W E → W → Prop
+  A1 : ∀ P w, Pos (mNot P) w ↔ ¬ Pos P w
+  A2 : ∀ P Q w, Pos P w → box F.R (fun v => ∀ x, P x v → Q x v) w → Pos Q w
+  A3 : ∀ w, Pos (Godlike Pos) w
+  A5_1970 : ∀ w, Pos (NE1970 F.R) w
+
+/--
 `GO-06` (Gödel's 1970 Inconsistency Bug — Benzmüller & Woltzenlogel Paleo 2013):
-If `A5` uses Gödel's original 1970 `RawEssence1970` (which omitted `φ x w`), the
-empty property `fun _ _ => False` is vacuously an essence of every entity, forcing `False`.
+Gödel's original 1970 axioms (`A1`, `A2`, `A3`, `A5_1970` in S5, without even needing `A4`)
+derive `False` directly: `A1`–`A3` yield a God-like witness `x` at some world `u`, and
+omitting `φ x u` from Essence lets `fun _ _ => False` be an essence of `x`, forcing `False`.
 -/
 theorem godel_1970_omission_is_inconsistent {W E : Type}
-    (F : S5Frame W)
-    (Pos : MProperty W E → W → Prop)
-    (hExistG : ∃ w x, Godlike Pos x w)
-    (hA5_1970 : ∀ w, Pos (NE1970 F.R) w) :
-    False := by
-  rcases hExistG with ⟨w, x, hGxw⟩
-  have hNE : NE1970 F.R x w := hGxw (NE1970 F.R) (hA5_1970 w)
-  have hEmptyEss : RawEssence1970 F.R (fun _ _ => False) x w := by
+    (S : Godel1970System W E) (w : W) : False := by
+  have hDia : dia S.F.R (fun v => ∃ x, Godlike S.Pos x v) w := by
+    exact Classical.byContradiction fun hNotDia => by
+      have hEntailsNot : box S.F.R (fun v => ∀ x, Godlike S.Pos x v → mNot (Godlike S.Pos) x v) w := by
+        intro v hRv x hGxv
+        exact False.elim (hNotDia ⟨v, hRv, ⟨x, hGxv⟩⟩)
+      have hPosNot : S.Pos (mNot (Godlike S.Pos)) w := S.A2 (Godlike S.Pos) _ w (S.A3 w) hEntailsNot
+      exact (S.A1 (Godlike S.Pos) w).mp hPosNot (S.A3 w)
+  rcases hDia with ⟨u, _, x, hGxu⟩
+  have hNE : NE1970 S.F.R x u := hGxu (NE1970 S.F.R) (S.A5_1970 u)
+  have hEmptyEss : RawEssence1970 S.F.R (fun _ _ => False) x u := by
     intro ψ _ v _ y hFalse
     exact False.elim hFalse
-  have hBoxFalse : box F.R (fun _ => ∃ _ : E, False) w :=
+  have hBoxFalse : box S.F.R (fun _ => ∃ _ : E, False) u :=
     hNE (fun _ _ => False) hEmptyEss
-  rcases hBoxFalse w (F.refl w) with ⟨_, hFalse⟩
+  rcases hBoxFalse u (S.F.refl u) with ⟨_, hFalse⟩
   exact hFalse
 
 /--
@@ -176,7 +193,6 @@ actually true (`◇ Q w ↔ Q w`), erasing all modal contingency across accessib
 theorem sobel_modal_collapse {W E : Type} (S : GodelScottSystem W E)
     (Q : MProp W) (w : W) :
     (Q w ↔ box S.F.R Q w) ∧ (dia S.F.R Q w ↔ Q w) := by
-  have hNecG := godlike_necessarily_exists S w
   have hCollapse : ∀ (Rprop : MProp W) (u : W), Rprop u → box S.F.R Rprop u := by
     intro Rprop u hRu
     have hGu := godlike_necessarily_exists S u
