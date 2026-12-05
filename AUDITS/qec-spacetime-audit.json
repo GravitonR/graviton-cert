@@ -1,0 +1,205 @@
+{
+  "title": "The QEC-Spacetime Clock Bridge Audit (QSC-01..QSC-06)",
+  "audited_utc": "2026-12-05T19:20:38Z",
+  "holographic_513": {
+    "code": "[[5,1,3]] Holographic Perfect Code",
+    "paulis_checked": 1024,
+    "exact_distance": 3,
+    "bipartitions_checked": 32,
+    "no_cloning_violations": 0,
+    "rt_dichotomy_violations": 0,
+    "wedges_size3": [
+      {
+        "mask": 7,
+        "region_A": [
+          0,
+          1,
+          2
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "ZXZII",
+        "sample_ZL": "YZYII"
+      },
+      {
+        "mask": 11,
+        "region_A": [
+          0,
+          1,
+          3
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "YYIXI",
+        "sample_ZL": "XXIZI"
+      },
+      {
+        "mask": 13,
+        "region_A": [
+          0,
+          2,
+          3
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "XIYYI",
+        "sample_ZL": "ZIXXI"
+      },
+      {
+        "mask": 14,
+        "region_A": [
+          1,
+          2,
+          3
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "IZXZI",
+        "sample_ZL": "IYZYI"
+      },
+      {
+        "mask": 19,
+        "region_A": [
+          0,
+          1,
+          4
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "XZIIZ",
+        "sample_ZL": "ZYIIY"
+      },
+      {
+        "mask": 21,
+        "region_A": [
+          0,
+          2,
+          4
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "YIXIY",
+        "sample_ZL": "XIZIX"
+      },
+      {
+        "mask": 22,
+        "region_A": [
+          1,
+          2,
+          4
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "IYYIX",
+        "sample_ZL": "IXXIZ"
+      },
+      {
+        "mask": 25,
+        "region_A": [
+          0,
+          3,
+          4
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "ZIIZX",
+        "sample_ZL": "YIIYZ"
+      },
+      {
+        "mask": 26,
+        "region_A": [
+          1,
+          3,
+          4
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "IXIYY",
+        "sample_ZL": "IZIXX"
+      },
+      {
+        "mask": 28,
+        "region_A": [
+          2,
+          3,
+          4
+        ],
+        "size_A": 3,
+        "rt_min_cut": 2,
+        "rec_A": true,
+        "rec_Ac": false,
+        "sample_XL": "IIZXZ",
+        "sample_ZL": "IIYZY"
+      }
+    ]
+  },
+  "willow_clock_horizons": [
+    {
+      "distance": 3,
+      "source": "Measured (Willow 105Q Harmony+RL)",
+      "eps_per_cycle": 0.010149,
+      "max_coherent_ticks_M": 98,
+      "pw06_lambda_max_at_delta_1e2": 5.851e-05
+    },
+    {
+      "distance": 5,
+      "source": "Measured (Willow 105Q Harmony+RL)",
+      "eps_per_cycle": 0.004592,
+      "max_coherent_ticks_M": 217,
+      "pw06_lambda_max_at_delta_1e2": 1.177e-05
+    },
+    {
+      "distance": 7,
+      "source": "Measured (Willow 105Q Harmony+RL)",
+      "eps_per_cycle": 0.002282,
+      "max_coherent_ticks_M": 438,
+      "pw06_lambda_max_at_delta_1e2": 2.871e-06
+    },
+    {
+      "distance": 9,
+      "source": "Extrapolated (\u039b = 2.109\u00d7)",
+      "eps_per_cycle": 0.00108208,
+      "max_coherent_ticks_M": 924,
+      "pw06_lambda_max_at_delta_1e2": 6.433e-07
+    },
+    {
+      "distance": 11,
+      "source": "Extrapolated (\u039b = 2.109\u00d7)",
+      "eps_per_cycle": 0.0005131,
+      "max_coherent_ticks_M": 1948,
+      "pw06_lambda_max_at_delta_1e2": 1.445e-07
+    },
+    {
+      "distance": 15,
+      "source": "Extrapolated (\u039b = 2.109\u00d7)",
+      "eps_per_cycle": 0.00011537,
+      "max_coherent_ticks_M": 8667,
+      "pw06_lambda_max_at_delta_1e2": 7.294e-09
+    },
+    {
+      "distance": 21,
+      "source": "Extrapolated (\u039b = 2.109\u00d7)",
+      "eps_per_cycle": 1.23e-05,
+      "max_coherent_ticks_M": 81297,
+      "pw06_lambda_max_at_delta_1e2": 8.288e-11
+    }
+  ]
+}

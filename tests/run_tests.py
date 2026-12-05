@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""
+tests/run_tests.py — Automated End-to-End Test Suite for graviton-cert (JOSS).
+
+Verifies:
+1. Epistemic manifest integrity (`epistemic-manifest.json`): 17 studies, 154/154 claims
+   verified with zero `sorryAx` and zero custom axioms.
+2. Offline empirical/algebraic auditors exit cleanly with expected invariants:
+   - `tools/fifth-force-audit.py`
+   - `tools/qec-hardware-audit.py` (0 CSS violations across Willow d=3,5,7 & IBM Gross)
+   - `tools/qec-spacetime-audit.py` (1024 Paulis, d=3, 0 no-cloning / RT violations)
+   - `tools/rtbt-eeg-analyzer.py` synthetic multi-channel signal smoke test
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def check_manifest() -> None:
+    manifest_path = os.path.join(ROOT, "epistemic-manifest.json")
+    assert os.path.exists(manifest_path), "Missing epistemic-manifest.json (run `lake exe graviton-cert` first)"
+    data = json.load(open(manifest_path, "r", encoding="utf-8"))
+    summary = data["summary"]
+    assert summary["studies_audited"] == 17, f"Expected 17 studies, got {summary['studies_audited']}"
+    assert summary["claims_total"] == 154, f"Expected 154 claims, got {summary['claims_total']}"
+    assert summary["claims_verified"] == 154, f"Expected 154 verified claims, got {summary['claims_verified']}"
+    for st in data["studies"]:
+        for cl in st["claims"]:
+            assert cl["kernel_passed"], f"Claim failed kernel check: {cl['id']}"
+            assert not cl["uses_sorry"], f"Claim uses sorryAx: {cl['id']}"
+            assert not cl["uses_custom_axiom"], f"Claim uses custom axiom: {cl['id']}"
+    print("[PASS] epistemic-manifest.json: 17 studies, 154/154 kernel-verified (0 sorryAx, 0 custom axioms)")
+
+
+def run_tool_json(script_rel: str) -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        out_json = os.path.join(tmp, "out.json")
+        out_md = os.path.join(tmp, "out.md")
+        cmd = [sys.executable, os.path.join(ROOT, script_rel), "--out-json", out_json, "--out-md", out_md]
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=60)
+        assert os.path.exists(out_json) and os.path.exists(out_md), f"{script_rel} did not write outputs"
+        return json.load(open(out_json, "r", encoding="utf-8"))
+
+
+def check_offline_auditors() -> None:
+    ff = run_tool_json("tools/fifth-force-audit.py")
+    assert ff["derived_bounds"]["max_allowed_flat_R5_um"] < 40.0
+    print(f"[PASS] tools/fifth-force-audit.py (R5 <= {ff['derived_bounds']['max_allowed_flat_R5_um']} um)")
+
+    qh = run_tool_json("tools/qec-hardware-audit.py")
+    assert len(qh["codes_verified"]) == 4 and qh["all_css_exact_pass"] is True
+    print("[PASS] tools/qec-hardware-audit.py (4/4 architectures, 0 CSS violations)")
+
+    qs = run_tool_json("tools/qec-spacetime-audit.py")
+    assert qs["holographic_513"]["exact_distance"] == 3
+    assert qs["holographic_513"]["no_cloning_violations"] == 0
+    assert qs["holographic_513"]["rt_dichotomy_violations"] == 0
+    print("[PASS] tools/qec-spacetime-audit.py (1024 Paulis, d=3, 32/32 bipartitions clean)")
+
+
+def check_eeg_analyzer_csv() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        csv_path = os.path.join(tmp, "synthetic.csv")
+        sfreq = 128
+        n_samples = sfreq * 10
+        with open(csv_path, "w", encoding="utf-8") as f:
+            f.write("time_s,Ch1,Ch2,Ch3,Ch4\n")
+            for t in range(n_samples):
+                sec = t / sfreq
+                c1 = math.sin(2 * math.pi * 10 * sec) + 0.5 * math.sin(2 * math.pi * 23 * sec)
+                c2 = math.cos(2 * math.pi * 7 * sec) + 0.4 * math.sin(2 * math.pi * 19 * sec)
+                c3 = math.sin(2 * math.pi * 14 * sec) + 0.6 * math.cos(2 * math.pi * 31 * sec)
+                c4 = math.cos(2 * math.pi * 11 * sec) + 0.3 * math.sin(2 * math.pi * 27 * sec)
+                f.write(f"{sec:.5f},{c1:.5f},{c2:.5f},{c3:.5f},{c4:.5f}\n")
+        cmd = [
+            sys.executable,
+            os.path.join(ROOT, "tools", "rtbt-eeg-analyzer.py"),
+            csv_path, "--sfreq", "128", "--duration", "8", "--json",
+        ]
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=60)
+        res = json.loads(proc.stdout)
+        rec = res[0] if isinstance(res, list) else (res["results"][0] if "results" in res else res)
+        bm = rec["biomarkers"]
+        assert 0.0 < bm["lz76_single_mean"] <= 1.5
+        assert 0.0 < bm["spectral_entropy"] <= 1.0
+        assert bm["D_eff"] >= 1.0
+        print(f"[PASS] tools/rtbt-eeg-analyzer.py synthetic CSV (D_eff={bm['D_eff']}, LZ76={bm['lz76_single_mean']})")
+
+
+def main() -> int:
+    check_manifest()
+    check_offline_auditors()
+    check_eeg_analyzer_csv()
+    print("\nALL GRAVITON-CERT AUTOMATED TESTS PASSED.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

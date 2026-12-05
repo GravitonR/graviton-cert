@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "graviton-cert: Zero-Dependency Lean 4 Epistemic Verification for Physics, Cryptography, Neuroscience, and AI Safety"
+message: "If you use graviton-cert, its Lean 4 proof modules, or its companion audit tools in your research, please cite it using these metadata."
+type: software
+authors:
+  - family-names: "Haq"
+    given-names: "Inam"
+    affiliation: "Graviton Research Foundation"
+    orcid: "https://orcid.org/0009-0005-4331-0409"
+repository-code: "https://github.com/GravitonR/graviton-cert"
+url: "https://gravitonresearch.org"
+doi: "10.5281/zenodo.24570906"
+license: "MIT"
+version: "1.8.0"
+date-released: "2026-12-05"
+keywords:
+  - Lean 4
+  - formal verification
+  - quantum gravity
+  - quantum error correction
+  - post-quantum cryptography
+  - computational neuroscience
+  - AI safety
+  - Arrow's impossibility theorem
