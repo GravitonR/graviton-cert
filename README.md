@@ -8,6 +8,7 @@
 - **Working Paper 04 Preprint DOI (Post-Quantum HQC & Hybrid KEM):** https://doi.org/10.5281/zenodo.24576927 (all versions: https://doi.org/10.5281/zenodo.24576926)
 - **Working Paper 05 Preprint DOI (Biophysical Quantum-to-Neuron Gates):** https://doi.org/10.5281/zenodo.24577879 (all versions: https://doi.org/10.5281/zenodo.24577878)
 - **Working Paper 06 Preprint DOI (Relational Temporal Binding Theory, v1.5.0):** https://doi.org/10.5281/zenodo.24852632 (all versions: https://doi.org/10.5281/zenodo.24598696)
+- **Empirical Clinical EEG Preprint DOI (118-Subject IMRaD Benchmark):** https://doi.org/10.5281/zenodo.24853492 (all versions: https://doi.org/10.5281/zenodo.24853491)
 - **Software Archive DOI (`graviton-cert`):** https://doi.org/10.5281/zenodo.24570906 (all versions: https://doi.org/10.5281/zenodo.24570905)
 - **Live Kernel Audit Ledger:** https://gravitonresearch.org/#kernel-audit
 - **Repository:** https://github.com/GravitonR/graviton-cert
