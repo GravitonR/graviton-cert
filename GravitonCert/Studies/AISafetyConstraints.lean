@@ -213,7 +213,7 @@ theorem self_policing_impossibility_and_monitor_isolation
            rfl⟩, ?_⟩
   intro s' hReach
   induction hReach with
-  | refl _ => exact hBlocked
+  | refl => exact hBlocked
   | agentMemStep _ _ ih => exact ih
 
 /-- Capability token bounding an agent's maximum spend, permitted tools, and human-signoff rule. -/
@@ -265,7 +265,7 @@ theorem prompt_injection_monotonic_containment
       firewallAllows c₁ act → firewallAllows c₀ act := by
     intro c₀ c₁ hCh
     induction hCh with
-    | refl _ => exact id
+    | refl => exact id
     | step _ hDel ih =>
       intro hAllow2
       rcases hDel with ⟨hS, hT, hH⟩
