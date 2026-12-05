@@ -1,0 +1,408 @@
+{
+  "title": "Independent Real-Hardware Verification of Google Quantum AI Willow 105Q Surface Code Memory",
+  "source_doi": "10.5281/zenodo.13273331",
+  "archive_file": "google_105Q_surface_code_d3_d5_d7.zip",
+  "archive_size_bytes": 5716907033,
+  "audited_utc": "2026-12-05T04:40:55Z",
+  "runs_verified": 48,
+  "rounds_audited": [
+    10,
+    30,
+    50,
+    90
+  ],
+  "bases_audited": [
+    "X",
+    "Z"
+  ],
+  "patches_by_distance": {
+    "3": [
+      "d3_at_q6_7",
+      "d3_at_q4_5",
+      "d3_at_q8_9"
+    ],
+    "5": [
+      "d5_at_q6_5",
+      "d5_at_q6_9"
+    ],
+    "7": [
+      "d7_at_q6_7"
+    ]
+  },
+  "decoders": {
+    "harmony_rl": {
+      "label": "Harmony (Tensor/Belief + RL prior)",
+      "pathway": "harmony_decoder_with_rl_optimized_prior",
+      "total_shots_verified": 2400000,
+      "distances": {
+        "3": {
+          "distance": 3,
+          "patches": 3,
+          "per_round": [
+            {
+              "rounds": 10,
+              "p_L": 0.07845,
+              "errors": 23535,
+              "shots": 300000
+            },
+            {
+              "rounds": 30,
+              "p_L": 0.20536,
+              "errors": 61608,
+              "shots": 300000
+            },
+            {
+              "rounds": 50,
+              "p_L": 0.280657,
+              "errors": 84197,
+              "shots": 300000
+            },
+            {
+              "rounds": 90,
+              "p_L": 0.418377,
+              "errors": 125513,
+              "shots": 300000
+            }
+          ],
+          "eps_per_cycle": 0.010149,
+          "eps_se": 0.000801,
+          "intercept_A": 1.0929,
+          "fit_r2": 0.98743
+        },
+        "5": {
+          "distance": 5,
+          "patches": 2,
+          "per_round": [
+            {
+              "rounds": 10,
+              "p_L": 0.03179,
+              "errors": 6358,
+              "shots": 200000
+            },
+            {
+              "rounds": 30,
+              "p_L": 0.116235,
+              "errors": 23247,
+              "shots": 200000
+            },
+            {
+              "rounds": 50,
+              "p_L": 0.148025,
+              "errors": 29605,
+              "shots": 200000
+            },
+            {
+              "rounds": 90,
+              "p_L": 0.27933,
+              "errors": 55866,
+              "shots": 200000
+            }
+          ],
+          "eps_per_cycle": 0.004592,
+          "eps_se": 0.000483,
+          "intercept_A": 1.04123,
+          "fit_r2": 0.978172
+        },
+        "7": {
+          "distance": 7,
+          "patches": 1,
+          "per_round": [
+            {
+              "rounds": 10,
+              "p_L": 0.01372,
+              "errors": 1372,
+              "shots": 100000
+            },
+            {
+              "rounds": 30,
+              "p_L": 0.05572,
+              "errors": 5572,
+              "shots": 100000
+            },
+            {
+              "rounds": 50,
+              "p_L": 0.08053,
+              "errors": 8053,
+              "shots": 100000
+            },
+            {
+              "rounds": 90,
+              "p_L": 0.16393,
+              "errors": 16393,
+              "shots": 100000
+            }
+          ],
+          "eps_per_cycle": 0.002282,
+          "eps_se": 0.000186,
+          "intercept_A": 1.02647,
+          "fit_r2": 0.986767
+        }
+      },
+      "lambda_3_to_5": 2.2101,
+      "lambda_5_to_7": 2.0123,
+      "lambda_geometric": 2.1089,
+      "below_threshold": true
+    },
+    "correlated_rl": {
+      "label": "Correlated MWPM + RL prior",
+      "pathway": "correlated_matching_decoder_with_rl_optimized_prior",
+      "total_shots_verified": 2400000,
+      "distances": {
+        "3": {
+          "distance": 3,
+          "patches": 3,
+          "per_round": [
+            {
+              "rounds": 10,
+              "p_L": 0.080713,
+              "errors": 24214,
+              "shots": 300000
+            },
+            {
+              "rounds": 30,
+              "p_L": 0.211857,
+              "errors": 63557,
+              "shots": 300000
+            },
+            {
+              "rounds": 50,
+              "p_L": 0.28795,
+              "errors": 86385,
+              "shots": 300000
+            },
+            {
+              "rounds": 90,
+              "p_L": 0.422733,
+              "errors": 126820,
+              "shots": 300000
+            }
+          ],
+          "eps_per_cycle": 0.010445,
+          "eps_se": 0.000784,
+          "intercept_A": 1.09083,
+          "fit_r2": 0.988627
+        },
+        "5": {
+          "distance": 5,
+          "patches": 2,
+          "per_round": [
+            {
+              "rounds": 10,
+              "p_L": 0.035025,
+              "errors": 7005,
+              "shots": 200000
+            },
+            {
+              "rounds": 30,
+              "p_L": 0.12586,
+              "errors": 25172,
+              "shots": 200000
+            },
+            {
+              "rounds": 50,
+              "p_L": 0.160115,
+              "errors": 32023,
+              "shots": 200000
+            },
+            {
+              "rounds": 90,
+              "p_L": 0.29012,
+              "errors": 58024,
+              "shots": 200000
+            }
+          ],
+          "eps_per_cycle": 0.004848,
+          "eps_se": 0.000467,
+          "intercept_A": 1.03488,
+          "fit_r2": 0.981588
+        },
+        "7": {
+          "distance": 7,
+          "patches": 1,
+          "per_round": [
+            {
+              "rounds": 10,
+              "p_L": 0.01644,
+              "errors": 1644,
+              "shots": 100000
+            },
+            {
+              "rounds": 30,
+              "p_L": 0.06412,
+              "errors": 6412,
+              "shots": 100000
+            },
+            {
+              "rounds": 50,
+              "p_L": 0.08929,
+              "errors": 8929,
+              "shots": 100000
+            },
+            {
+              "rounds": 90,
+              "p_L": 0.17301,
+              "errors": 17301,
+              "shots": 100000
+            }
+          ],
+          "eps_per_cycle": 0.002404,
+          "eps_se": 0.000177,
+          "intercept_A": 1.019,
+          "fit_r2": 0.989167
+        }
+      },
+      "lambda_3_to_5": 2.1545,
+      "lambda_5_to_7": 2.0166,
+      "lambda_geometric": 2.0844,
+      "below_threshold": true
+    },
+    "libra_rl": {
+      "label": "Libra Real-Time + RL prior",
+      "pathway": "libra_decoder_with_rl_optimized_prior",
+      "total_shots_verified": 2400000,
+      "distances": {
+        "3": {
+          "distance": 3,
+          "patches": 3,
+          "per_round": [
+            {
+              "rounds": 10,
+              "p_L": 0.077257,
+              "errors": 23177,
+              "shots": 300000
+            },
+            {
+              "rounds": 30,
+              "p_L": 0.20242,
+              "errors": 60726,
+              "shots": 300000
+            },
+            {
+              "rounds": 50,
+              "p_L": 0.276747,
+              "errors": 83024,
+              "shots": 300000
+            },
+            {
+              "rounds": 90,
+              "p_L": 0.41526,
+              "errors": 124578,
+              "shots": 300000
+            }
+          ],
+          "eps_per_cycle": 0.009936,
+          "eps_se": 0.00079,
+          "intercept_A": 1.09,
+          "fit_r2": 0.987262
+        },
+        "5": {
+          "distance": 5,
+          "patches": 2,
+          "per_round": [
+            {
+              "rounds": 10,
+              "p_L": 0.030665,
+              "errors": 6133,
+              "shots": 200000
+            },
+            {
+              "rounds": 30,
+              "p_L": 0.112045,
+              "errors": 22409,
+              "shots": 200000
+            },
+            {
+              "rounds": 50,
+              "p_L": 0.14165,
+              "errors": 28330,
+              "shots": 200000
+            },
+            {
+              "rounds": 90,
+              "p_L": 0.26649,
+              "errors": 53298,
+              "shots": 200000
+            }
+          ],
+          "eps_per_cycle": 0.004254,
+          "eps_se": 0.000436,
+          "intercept_A": 1.03215,
+          "fit_r2": 0.979254
+        },
+        "7": {
+          "distance": 7,
+          "patches": 1,
+          "per_round": [
+            {
+              "rounds": 10,
+              "p_L": 0.01314,
+              "errors": 1314,
+              "shots": 100000
+            },
+            {
+              "rounds": 30,
+              "p_L": 0.05105,
+              "errors": 5105,
+              "shots": 100000
+            },
+            {
+              "rounds": 50,
+              "p_L": 0.07363,
+              "errors": 7363,
+              "shots": 100000
+            },
+            {
+              "rounds": 90,
+              "p_L": 0.14631,
+              "errors": 14631,
+              "shots": 100000
+            }
+          ],
+          "eps_per_cycle": 0.001971,
+          "eps_se": 0.000141,
+          "intercept_A": 1.01799,
+          "fit_r2": 0.989827
+        }
+      },
+      "lambda_3_to_5": 2.3357,
+      "lambda_5_to_7": 2.1583,
+      "lambda_geometric": 2.2452,
+      "below_threshold": true
+    }
+  },
+  "syndrome_defect_rates": [
+    {
+      "distance": 3,
+      "patch": "d3_at_q6_7",
+      "basis": "X",
+      "rounds": 10,
+      "shots": 50000,
+      "stabilizers": 8,
+      "total_detector_samples": 4000000,
+      "total_detection_events": 273898,
+      "mean_detection_fraction": 0.06847
+    },
+    {
+      "distance": 5,
+      "patch": "d5_at_q6_5",
+      "basis": "X",
+      "rounds": 10,
+      "shots": 50000,
+      "stabilizers": 24,
+      "total_detector_samples": 12000000,
+      "total_detection_events": 816208,
+      "mean_detection_fraction": 0.06802
+    },
+    {
+      "distance": 7,
+      "patch": "d7_at_q6_7",
+      "basis": "X",
+      "rounds": 10,
+      "shots": 50000,
+      "stabilizers": 48,
+      "total_detector_samples": 24000000,
+      "total_detection_events": 1759810,
+      "mean_detection_fraction": 0.07333
+    }
+  ]
+}

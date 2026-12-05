@@ -1,0 +1,208 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{Joint Complexity, Spectral Entropy, and Autocorrelation Timescale Separate Dreaming REM from Deep Slow-Wave Sleep and Audit Clinical State Transitions Across 118 Human EEG Recordings}}
+
+\author{Inam Haq\\
+\small Graviton Research Foundation\\
+\small \texttt{https://gravitonresearch.org} $\cdot$ \texttt{https://github.com/GravitonR/graviton-cert}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Background:} Fast, training-free electroencephalographic (EEG) biomarkers of cortical state transitions are needed for sleep medicine, epilepsy monitoring, and anesthesia depth assessment, yet many published metrics rely on opaque machine-learning classifiers, single-site cohorts, or unexamined exclusion criteria.
+
+\noindent\textbf{Methods:} We evaluated four interpretable, zero-training dynamical EEG metrics---Hilbert-envelope Lempel--Ziv complexity ($\mathrm{LZ76}$), normalized Welch spectral entropy ($H_{\mathrm{spec}}$), channel-median autocorrelation decay timescale ($\tau_{1/e}$), and spatial covariance participation dimensionality ($D_{\mathrm{eff}}$)---plus a montage-invariant composite score $C_{\mathrm{dyn}} = \mathrm{LZ76}\cdot H_{\mathrm{spec}}\cdot \frac{100}{100+\tau_{1/e}}$, across \textbf{118 independent human subjects (333 clinical epochs)} drawn sequentially without cherry-picking from five public cohorts: HMC Hospital Overnight Sleep PSG ($N=43$), CHB-MIT Pediatric Refractory Epilepsy ($N=23$), EEGMMIDB 64-Channel Resting State ($N=35$), OpenNeuro Surgical General Anesthesia (\texttt{ds004541}, $N=7$), and OpenNeuro Controlled Propofol Sedation (\texttt{ds005620}, $N=10$). All analyses used fixed deterministic epoch-selection rules, automated bad-channel rejection, and exact nonparametric statistics.
+
+\noindent\textbf{Results:} On 4-channel clinical sleep PSG ($N=43$), $\mathrm{LZ76}$, $H_{\mathrm{spec}}$, and $\tau_{1/e}$ strongly separated Wake from deep slow-wave sleep (N3) ($\mathrm{AUROC} = 0.936\text{--}0.950$, exact Wilcoxon $p \le 4.82\times 10^{-8}$, $|d_z| = 1.88\text{--}2.04$) and robustly separated covert dreaming REM sleep from N3 ($H_{\mathrm{spec}}$ $\mathrm{AUROC} = 0.967$, 42/43 patients, $p = 1.65\times 10^{-8}$; $\tau_{1/e}$ $\mathrm{AUROC} = 0.951$, 41/43 patients; $\mathrm{LZ76}$ $\mathrm{AUROC} = 0.946$, 40/43 patients). On 64-channel healthy resting EEG ($N=35$), eyes-closed awake specificity reached 35/35 (100.0\%), and pooled cross-cohort discrimination across the three PhysioNet datasets ($n_+ = 179$ differentiated vs.\ $n_- = 66$ collapsed epochs) achieved $\mathrm{AUROC} = 0.928$ (95\% CI: 0.895--0.959) for $\mathrm{LZ76}$ and $0.911$ (0.870--0.951) for $C_{\mathrm{dyn}}$. On pediatric seizures ($N=23$), $\mathrm{LZ76}$ declined significantly during ictal windows ($p = 0.0384$, $\mathrm{AUROC} = 0.737$) and $D_{\mathrm{eff}}$ dropped in 18/23 patients, while 8/23 focal or sleep-onset seizures failed joint reduction. Across anesthesia cohorts, surgical induction-versus-emergence asymmetry appeared in $H_{\mathrm{spec}}$ (6/7 patients, $d_z = +1.04$, $p = 0.0469$), whereas light-to-moderate sedation revealed paradoxical beta speedup ($p = 0.0215$) and sharp individual slow-wave bifurcations rather than uniform complexity drops.
+
+\noindent\textbf{Conclusions:} Simple, zero-training temporal complexity and autocorrelation metrics separate dreaming REM from deep slow-wave sleep at $>0.94$ AUROC across clinical montages, while explicit cross-cohort failure auditing identifies ocular blink artifacts, focal ictal sparsity, and pharmacological beta excitation as primary boundaries for spontaneous scalp EEG biomarkers. All code and a local browser analyzer are released under an open license.
+\end{abstract}
+
+\section{Introduction}
+Reliable quantification of global cortical states from spontaneous scalp electroencephalography (EEG) remains a central challenge across sleep medicine, clinical epileptology, and anesthesiology. Perturbational approaches such as the Perturbational Complexity Index (PCI) derived from transcranial magnetic stimulation combined with high-density EEG (TMS--EEG) achieve exceptional sensitivity and specificity across wakefulness, rapid-eye-movement (REM) dreaming, slow-wave sleep, anesthesia, and disorders of consciousness \cite{casali2013}. However, TMS--EEG requires specialized hardware unavailable in routine polysomnography (PSG), epilepsy monitoring units, or operating rooms.
+
+Spontaneous EEG complexity measures---notably Hilbert-envelope Lempel--Ziv complexity ($\mathrm{LZ76}$), spectral entropy ($H_{\mathrm{spec}}$), and intrinsic neural timescales ($\tau_{1/e}$)---offer scalable bedside alternatives \cite{schartner2015,schartner2017}. Yet clinical translation is routinely hindered by three methodological gaps: (i) overfitting of supervised classifiers to a single hospital montage or channel count, (ii) omission of covert states such as dreaming REM sleep that share behavioral unresponsiveness with deep slow-wave sleep (N3), and (iii) under-reporting of negative or confounded cases such as focal seizures, frontal blink artifacts, and paradoxical GABAergic beta activation during sedation.
+
+Here we conduct a strictly deterministic, zero-cherry-picking benchmark of four transparent, training-free dynamical EEG biomarkers across \textbf{118 independent human subjects (333 clinical epochs)} drawn from five open-access international datasets spanning overnight clinical sleep PSG, pediatric refractory epilepsy, healthy 64-channel resting state, surgical general anesthesia, and controlled propofol sedation. Rather than tuning cohort-specific thresholds, we apply a single unified preprocessing pipeline and explicitly audit every failure mode.
+
+\section{Methods}
+
+\subsection{Public Cohorts and Deterministic Subject Selection}
+All recordings were obtained from public, de-identified repositories under their respective open-data licenses. To eliminate post-hoc selection bias, subjects were included strictly sequentially by repository identifier, and epochs were anchored solely to existing clinical annotations:
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Cohort A --- HMC Hospital Overnight Sleep PSG} (PhysioNet \texttt{hmc-sleep-staging} v1.1 \cite{alvarez2021}): First 45 consecutive overnight clinical polysomnography patients (\texttt{SN001}--\texttt{SN045}); 43 patients contained scored contiguous bouts of Wake (W), Deep Slow-Wave Sleep (N3), and REM (R) ($2$ excluded solely for lacking one required stage), yielding $N=43$ paired subjects (129 epochs; 4 clinical EEG channels at 256~Hz). Epoch selection rule: exact midpoint 30~s window of the longest contiguous clinician-scored bout of each stage.
+  \item \textbf{Cohort B --- CHB-MIT Pediatric Refractory Epilepsy} (PhysioNet \texttt{chbmit} v1.0.0 \cite{shoeb2009}): All 24 consecutive pediatric patients (\texttt{chb01}--\texttt{chb24}); 23 patients had a documented seizure $\ge 20$~s with $\ge 150$~s pre-ictal recording ($1$ excluded for lacking a qualifying seizure), yielding $N=23$ paired subjects (69 epochs; 18--23 bipolar scalp channels at 256~Hz). Selection rule: first qualifying seizure per patient with deterministic windows at baseline ($\text{onset}-120$~s), ictal ($\text{onset}+3$~s), and post-ictal ($\text{offset}+30$~s).
+  \item \textbf{Cohort C --- EEGMMIDB Healthy Awake Resting State} (PhysioNet \texttt{eegmmidb} v1.0.0 \cite{schalk2004}): First 35 consecutive healthy adults (\texttt{S001}--\texttt{S035}), yielding $N=35$ subjects (70 runs: Eyes Open \texttt{R01} and Eyes Closed \texttt{R02}; 64 scalp channels at 160~Hz; deterministic 5--25~s window).
+  \item \textbf{Cohort D --- Surgical General Anesthesia} (OpenNeuro \texttt{ds004541} \cite{openneuro4541}): All 7 consecutive surgical patients with documented \texttt{start}, loss of consciousness (\texttt{LOC}), and recovery of consciousness (\texttt{ROC}) timestamps ($N=7$, 35 epochs across Baseline, Pre-LOC, Post-LOC, Pre-ROC, and Post-ROC; 19-channel 10--20 EEG at 1000~Hz; \texttt{sub-11} lacked LOC/ROC markers).
+  \item \textbf{Cohort E --- Controlled Propofol Sedation} (OpenNeuro \texttt{ds005620} \cite{bajwa2024}): First 10 consecutive non-excluded healthy volunteers (\texttt{sub-1010}--\texttt{sub-1054}) completing Awake Eyes Closed, Propofol Level 1 (\texttt{task-sed}), and Propofol Level 2 (\texttt{task-sed2}), yielding $N=10$ subjects (30 epochs; 19-channel 10--20 EEG; deterministic 15--25~s window).
+\end{enumerate}
+
+\subsection{Signal Preprocessing and Automated Quality Control}
+Every recording passed through an identical zero-dependency pipeline implemented in pure Python (\nolinkurl{tools/rtbt-eeg-analyzer.py}) and verified bit-for-bit against an offline browser JavaScript port:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Bandpass Filtering:} Zero-phase 1--45~Hz spectral bandpass (suppressing DC drift, sub-1~Hz sweat/movement sway, and 50/60~Hz mains line noise).
+  \item \textbf{Automated Bad-Channel Rejection:} Channels exhibiting standard deviation $>6\times$ the cross-channel median or near-zero flatline variance are automatically dropped before referencing and feature extraction.
+  \item \textbf{Montage-Aware Referencing:} Monopolar recordings (EEGMMIDB, OpenNeuro 10--20) receive common average referencing (CAR); clinical bipolar montages (HMC, CHB-MIT) preserve bipolar derivation to avoid corrupting differential leads.
+\end{itemize}
+
+\subsection{Dynamical Biomarker Definitions}
+On each cleaned $N_{\mathrm{ch}}\times T$ EEG epoch (window length 20--30~s), we compute:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Hilbert-Envelope Lempel--Ziv Complexity ($\mathrm{LZ76}$):} Following Schartner et al.\ \cite{schartner2015}, each channel is converted to its analytic-signal amplitude envelope via FFT Hilbert transform, binarized at its temporal median, parsed via the Kaspar--Schuster LZ76 algorithm, normalized by $T/\log_2 T$, and averaged across valid channels.
+  \item \textbf{Normalized Spectral Entropy ($H_{\mathrm{spec}}$):} Channel-averaged Shannon entropy of the normalized 1--45~Hz Welch power spectral density $p(f)$, scaled to $[0,1]$ via $-\sum_f p(f)\log p(f)/\log N_f$.
+  \item \textbf{Autocorrelation Decay Timescale ($\tau_{1/e}$):} For each channel, the unbiased autocorrelation function $R(\Delta t)$ is computed via Wiener--Khinchin FFT; $\tau_{1/e}$ is the lag (in ms) at which $R(\Delta t)$ first crosses $1/e$, aggregated via the cross-channel median for robustness against single-lead artifacts.
+  \item \textbf{Spatial Covariance Participation Dimensionality ($D_{\mathrm{eff}}$):} From the eigenvalues $\{\lambda_i\}_{i=1}^{N_{\mathrm{ch}}}$ of the normalized spatial correlation matrix (computed via exact Jacobi eigendecomposition), $D_{\mathrm{eff}} = (\sum_i \lambda_i)^2 / \sum_i \lambda_i^2 \in [1, N_{\mathrm{ch}}]$.
+  \item \textbf{Montage-Invariant Composite Score ($C_{\mathrm{dyn}}$):} Because $D_{\mathrm{eff}}$ scales with channel count across 4-, 19-, 22-, and 64-channel montages, cross-cohort pooling evaluates
+  \[
+    C_{\mathrm{dyn}} = \mathrm{LZ76} \cdot H_{\mathrm{spec}} \cdot \frac{100}{100 + \tau_{1/e}\;[\mathrm{ms}]}.
+  \]
+\end{enumerate}
+
+\subsection{Statistical Analysis}
+Within-subject paired comparisons used two-sided Wilcoxon signed-rank tests (exact dynamic-programming permutation $p$-values for $N\le 25$, continuity-checked normal approximation for $N>25$), paired Cohen's $d_z = \bar{d}/s_d$, and directional concordance fractions. Class discrimination was quantified by exact Mann--Whitney AUROC with 95\% confidence intervals from 2,000 stratified bootstrap resamples (fixed seed 42).
+
+\section{Results}
+
+\subsection{Cohort A: Overnight Clinical Sleep PSG ($N=43$ Paired Patients)}
+Across 43 consecutive hospital sleep patients, all three temporal biomarkers ($\mathrm{LZ76}$, $H_{\mathrm{spec}}$, $\tau_{1/e}$) separated both Wake and covert dreaming REM from deep slow-wave sleep (N3) with very large within-subject effect sizes ($|d_z| = 1.78\text{--}2.04$) and $\mathrm{AUROC} = 0.936\text{--}0.967$ (Table~\ref{tab:hmc}). Notably, $\tau_{1/e}$ tripled during N3 ($64.5$~ms) relative to Wake ($21.3$~ms) and nearly doubled relative to REM ($34.2$~ms). Even on 4-channel clinical PSG, $H_{\mathrm{spec}}$ separated REM from N3 in \textbf{42/43 patients} ($\mathrm{AUROC} = 0.967$, $p = 1.65\times 10^{-8}$) and $\tau_{1/e}$ separated REM from N3 in \textbf{41/43 patients} ($\mathrm{AUROC} = 0.951$, $p = 1.77\times 10^{-8}$). Spatial dimensionality $D_{\mathrm{eff}}$ showed modest but significant REM $>$ N3 separation ($32/43$, $p = 1.05\times 10^{-3}$), reflecting the geometric ceiling of 4-channel recordings ($D_{\mathrm{eff}} \le 4$).
+
+\begin{table}[htbp]
+\centering
+\caption{Cohort A --- HMC Hospital Overnight Sleep PSG ($N=43$ consecutive paired patients, 129 epochs).}
+\label{tab:hmc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Comparison / Metric} & \textbf{Mean 1} & \textbf{Mean 2} & \textbf{Concordance} & \textbf{$d_z$} & \textbf{Wilcoxon $p$} & \textbf{AUROC (95\% CI)} \\
+\midrule
+\multicolumn{7}{l}{\emph{Wake (W) vs.\ Deep Slow-Wave Sleep (N3)}} \\
+$\mathrm{LZ76}$ Complexity & 0.880 & 0.692 & 39/43 (W$>$N3) & $+1.88$ & $2.54\times 10^{-8}$ & \textbf{0.950} (0.887--0.994) \\
+Spectral Entropy $H_{\mathrm{spec}}$ & 0.813 & 0.577 & 40/43 (W$>$N3) & $+2.04$ & $2.05\times 10^{-8}$ & \textbf{0.936} (0.860--1.000) \\
+Timescale $\tau_{1/e}$ (ms) & 21.27 & 64.48 & 41/43 (N3$>$W) & $-2.03$ & $4.82\times 10^{-8}$ & \textbf{0.940} (0.865--1.000) \\
+Dimensionality $D_{\mathrm{eff}}$ & 2.054 & 1.962 & 25/43 (W$>$N3) & $+0.26$ & $9.14\times 10^{-2}$ & 0.564 (0.441--0.685) \\
+\midrule
+\multicolumn{7}{l}{\emph{Covert Dreaming REM (R) vs.\ Deep Slow-Wave Sleep (N3)}} \\
+$\mathrm{LZ76}$ Complexity & 0.847 & 0.692 & 40/43 (R$>$N3) & $+1.81$ & $2.93\times 10^{-8}$ & \textbf{0.946} (0.887--0.988) \\
+Spectral Entropy $H_{\mathrm{spec}}$ & 0.744 & 0.577 & 42/43 (R$>$N3) & $+2.04$ & $1.65\times 10^{-8}$ & \textbf{0.967} (0.910--1.000) \\
+Timescale $\tau_{1/e}$ (ms) & 34.16 & 64.48 & 41/43 (N3$>$R) & $-1.78$ & $1.77\times 10^{-8}$ & \textbf{0.951} (0.894--0.991) \\
+Dimensionality $D_{\mathrm{eff}}$ & 2.063 & 1.962 & 32/43 (R$>$N3) & $+0.43$ & $1.05\times 10^{-3}$ & 0.633 (0.512--0.751) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cohort B: Pediatric Refractory Epilepsy ($N=23$ Paired Patients)}
+Across 23 consecutive CHB-MIT pediatric patients (Table~\ref{tab:chb}), Hilbert $\mathrm{LZ76}$ significantly decreased during ictal windows relative to pre-ictal baseline (0.730 vs.\ 0.683, 16/23 patients, exact Wilcoxon $p = 0.0384$, $\mathrm{AUROC} = 0.737$, 95\% CI: 0.563--0.887). Spatial participation dimensionality $D_{\mathrm{eff}}$ decreased in 18/23 patients (78.3\%, $p = 0.0650$), consistent with hypersynchronous recruitment across bipolar scalp channels during generalized seizures. However, 8/23 patients did not exhibit joint decreases in both $D_{\mathrm{eff}}$ and $\mathrm{LZ76}$ (Section~\ref{sec:failures}).
+
+\begin{table}[htbp]
+\centering
+\caption{Cohort B --- CHB-MIT Pediatric Epilepsy ($N=23$ paired patients, interictal baseline vs.\ ictal seizure).}
+\label{tab:chb}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Biomarker} & \textbf{Baseline} & \textbf{Seizure} & \textbf{Concordance} & \textbf{$d_z$} & \textbf{Exact $p$} & \textbf{AUROC (95\% CI)} \\
+\midrule
+$\mathrm{LZ76}$ Complexity & 0.730 & 0.683 & 16/23 (Base$>$Ictal) & $+0.34$ & $3.84\times 10^{-2}$ & \textbf{0.737} (0.563--0.887) \\
+Spectral Entropy $H_{\mathrm{spec}}$ & 0.724 & 0.714 & 15/23 (Base$>$Ictal) & $+0.09$ & $3.93\times 10^{-1}$ & 0.554 (0.386--0.724) \\
+Timescale $\tau_{1/e}$ (ms) & 39.92 & 40.98 & 12/23 (Ictal$>$Base) & $-0.06$ & $8.23\times 10^{-1}$ & 0.546 (0.380--0.716) \\
+Dimensionality $D_{\mathrm{eff}}$ & 7.656 & 7.255 & 18/23 (Base$>$Ictal) & $+0.17$ & $6.50\times 10^{-2}$ & 0.575 (0.408--0.745) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cohort C: Healthy 64-Channel Specificity ($N=35$) and Pooled Cross-Cohort AUROC}
+Across 35 consecutive healthy adults (70 64-channel runs), Eyes-Closed resting EEG achieved \textbf{35/35 (100.0\%)} awake differentiated specificity. Eyes-Open resting achieved 30/35 (85.7\%) specificity, with all 5 non-awake flags (\texttt{S003}, \texttt{S009}, \texttt{S011}, \texttt{S018}, \texttt{S022}) displaying elevated frontal delta power (60.7--73.4\%) characteristic of uncorrected blink transients.
+
+Pooling all three PhysioNet cohorts ($N=101$ subjects: $n_+ = 179$ differentiated Wake, REM, Baseline, and Resting epochs vs.\ $n_- = 66$ collapsed N3 and Seizure epochs) without any site-specific recalibration yielded strong cross-montage discrimination (Table~\ref{tab:pooled}).
+
+\begin{table}[htbp]
+\centering
+\caption{Pooled cross-cohort discrimination across PhysioNet Cohorts A--C ($N=101$ subjects, 4-, 22-, and 64-channel montages).}
+\label{tab:pooled}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Montage-Invariant Biomarker} & \textbf{Diff.\ ($n_+$)} & \textbf{Coll.\ ($n_-$)} & \textbf{Pooled AUROC (95\% CI)} \\
+\midrule
+$\mathrm{LZ76}$ Hilbert Complexity & 179 & 66 & \textbf{0.928} (0.895--0.959) \\
+Composite $C_{\mathrm{dyn}} = \mathrm{LZ76}\cdot H_{\mathrm{spec}}\cdot \frac{100}{100+\tau_{1/e}}$ & 179 & 66 & \textbf{0.911} (0.870--0.951) \\
+Spectral Entropy $H_{\mathrm{spec}}$ & 179 & 66 & \textbf{0.888} (0.837--0.937) \\
+Inverse Timescale $-\tau_{1/e}$ & 179 & 66 & \textbf{0.860} (0.797--0.917) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cohorts D \& E: Surgical Anesthesia ($N=7$) and Propofol Sedation ($N=10$)}
+Pharmacological datasets exposed critical mechanistic nuances that single-metric summaries conceal:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Surgical Anesthesia (\texttt{ds004541}, $N=7$):} Direct awake baseline vs.\ post-LOC comparisons showed no significant group-level complexity drop ($\mathrm{LZ76}$ $0.825\to 0.874$, $p=0.156$, $\mathrm{AUROC}=0.306$) due to heavy pre-induction blink/movement delta and broadband surgical/beta power immediately post-LOC. By contrast, comparing \texttt{pre-LOC} (induction) against \texttt{pre-ROC} (emergence) revealed consistent directional asymmetry in $H_{\mathrm{spec}}$ (\textbf{6/7 patients}, $0.775$ vs.\ $0.713$, $d_z = +1.04$, exact Wilcoxon $p = 0.0469$), compatible with anesthetic neural inertia / hysteresis.
+  \item \textbf{Controlled Propofol Sedation (\texttt{ds005620}, $N=10$):} Light sedation (\texttt{task-sed}) produced a statistically significant \emph{shortening} of $\tau_{1/e}$ ($20.68\to 19.54$~ms, 9/10 subjects, $d_z = +0.91$, exact $p = 0.0215$), reflecting well-known GABAergic paradoxical beta/alpha excitation. At deeper sedation (\texttt{task-sed2}), group averages trended downward ($\mathrm{LZ76}$ $\mathrm{AUROC}=0.680$, $0.851\to 0.815$; $\tau_{1/e}$ $20.68\to 31.82$~ms) driven by pronounced individual slow-wave transitions (\texttt{sub-1016}: $\tau_{1/e}$ $+384\%$ from $19.1\to 92.5$~ms, $\mathrm{LZ76}$ $0.850\to 0.697$; \texttt{sub-1036}: $\tau_{1/e}$ $+188\%$ from $21.8\to 62.7$~ms, $\mathrm{LZ76}$ $0.877\to 0.766$), while other volunteers remained in high-complexity alpha/beta states consistent with covert sedation dreaming reported in the original Storm Lab study \cite{bajwa2024}.
+\end{itemize}
+
+\section{Discussion and Explicit Failure-Mode Audit}\label{sec:failures}
+Three findings stand out from scaling this zero-training benchmark past 100 human subjects.
+
+First, \textbf{dreaming REM and deep slow-wave sleep separate cleanly even on 4-channel clinical PSG}. Across 43 consecutive sleep-clinic patients, $H_{\mathrm{spec}}$ ($\mathrm{AUROC}=0.967$, 42/43), $\tau_{1/e}$ ($\mathrm{AUROC}=0.951$, 41/43), and $\mathrm{LZ76}$ ($\mathrm{AUROC}=0.946$, 40/43) robustly distinguished REM from N3 without training data or feature tuning. Because both states share behavioral immobility and sensory disconnection, this separation demonstrates that spontaneous temporal complexity and autocorrelation decay track intrinsic cortical differentiation rather than motor responsiveness.
+
+Second, \textbf{cross-montage pooling works without site recalibration for temporal metrics, but not for raw spatial dimensionality}. Pooling 4-channel HMC, 22-channel CHB-MIT, and 64-channel EEGMMIDB epochs yielded $\mathrm{AUROC} = 0.928$ for $\mathrm{LZ76}$ and $0.911$ for $C_{\mathrm{dyn}}$, whereas raw $D_{\mathrm{eff}}$ scales linearly with electrode count and must be normalized (e.g., $D_{\mathrm{eff}}/N_{\mathrm{ch}}$) or restricted to within-subject comparisons.
+
+Third, \textbf{explicit failure-mode auditing reveals three concrete biophysical limits of spontaneous scalp EEG}:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Ocular blink confounds during Eyes Open:} Five of 35 EEGMMIDB eyes-open runs triggered slow-wave flags solely from frontal 1--4~Hz blink power ($>60\%$ delta), whereas 35/35 eyes-closed runs passed with zero false positives. Real-time clinical use requires EOG regression or ICA blink removal.
+  \item \emph{Focal, sleep-onset, and myogenic seizures (8/23 CHB-MIT patients):} In \texttt{chb03}, \texttt{chb05}, \texttt{chb06}, \texttt{chb07}, \texttt{chb10}, \texttt{chb14}, \texttt{chb17}, and \texttt{chb19}, seizures either arose from slow-wave sleep (making pre-ictal baseline already low-complexity) or remained spatially focal / EMG-contaminated, increasing broadband scalp complexity rather than collapsing all 22 channels.
+  \item \emph{Pharmacological beta excitation and sedation heterogeneity:} Under light-to-moderate propofol (\texttt{ds005620}) and surgical induction (\texttt{ds004541}), GABAergic beta spindling shortens $\tau_{1/e}$ and sustains high-frequency $\mathrm{LZ76}$, limiting naive broadband complexity thresholds unless coupled to slow-wave delta/alpha ratios or perturbational readouts.
+\end{enumerate}
+
+\section{Data and Code Availability}
+All benchmark scripts (\nolinkurl{tools/rtbt-eeg-analyzer.py}, \nolinkurl{tools/rtbt-cohort-benchmark.py}, \nolinkurl{tools/rtbt-anesthesia-benchmark.py}, \nolinkurl{tools/rtbt-propofol-benchmark.py}), machine-readable per-subject JSON audit logs (\nolinkurl{AUDITS/rtbt-*-validation.json}), and a 100\% client-side browser EDF/CSV analyzer are openly available under the MIT License at \url{https://github.com/GravitonR/graviton-cert} and \url{https://gravitonresearch.org/writing/relational-temporal-binding/#eeg-lab}. All underlying EEG recordings remain publicly hosted on PhysioNet and OpenNeuro.
+
+\begin{thebibliography}{9}
+\bibitem{casali2013}
+A.~G. Casali, O.~Gosseries, M.~Rosanova, M.~Boly, S.~Sarasso, K.~R. Casali, et~al., ``A theoretically based index of consciousness independent of sensory processing and behavior,'' \emph{Science Translational Medicine}, vol.~5, no.~198, p.~198ra105, 2013.
+
+\bibitem{schartner2015}
+M.~Schartner, A.~Seth, Q.~Noirhomme, M.~Boly, M.-A. Bruno, S.~Laureys, and A.~Barrett, ``Complexity of multi-dimensional spontaneous EEG decreases during propofol induced general anaesthesia,'' \emph{PLoS ONE}, vol.~10, no.~8, p.~e0133532, 2015.
+
+\bibitem{schartner2017}
+M.~M. Schartner, A.~Pigorini, S.~A. Gibbs, G.~Arnulfo, S.~Sarasso, L.~Barnett, et~al., ``Global and local complexity of intracranial EEG decreases during NREM sleep,'' \emph{Neuroscience of Consciousness}, vol.~2017, no.~1, p.~niw022, 2017.
+
+\bibitem{alvarez2021}
+D.~Alvarez-Estevez and R.~M. Rijsman, ``Inter-database validation of a deep learning approach for automatic sleep scoring,'' \emph{PLoS ONE}, vol.~16, no.~8, p.~e0256111, 2021. PhysioNet HMC Sleep Staging Database v1.1.
+
+\bibitem{shoeb2009}
+A.~H. Shoeb, \emph{Application of Machine Learning to Epileptic Seizure Onset Detection and Treatment}, Ph.D.\ thesis, Massachusetts Institute of Technology, 2009. PhysioNet CHB-MIT Scalp EEG Database v1.0.0.
+
+\bibitem{schalk2004}
+G.~Schalk, D.~J. McFarland, T.~Hinterberger, N.~Birbaumer, and J.~R. Wolpaw, ``BCI2000: a general-purpose brain-computer interface (BCI) system,'' \emph{IEEE Transactions on Biomedical Engineering}, vol.~51, no.~6, pp.~1034--1043, 2004. PhysioNet EEGMMIDB v1.0.0.
+
+\bibitem{openneuro4541}
+OpenNeuro Dataset \texttt{ds004541}, ``General anesthesia scalp EEG with clinical loss and recovery of consciousness timestamps,'' OpenNeuro, 2023.
+
+\bibitem{bajwa2024}
+F.~U. Bajwa, A.~S. Nilsen, R.~Skukies, A.~Aamodt, G.~Ernst, J.~F. Storm, and B.~E. Juel, ``Controlled propofol sedation EEG dataset with behavioral responsiveness and experience reports,'' OpenNeuro Dataset \texttt{ds005620} (CC-BY-4.0), 2024.
+\end{thebibliography}
+
+\end{document}
