@@ -14,6 +14,7 @@ import GravitonCert.Studies.PostQuantumAgentAuth
 import GravitonCert.Studies.BioQuantumGates
 import GravitonCert.Studies.NeuralQuantumAssembly
 import GravitonCert.Studies.RelationalTemporalBinding
+import GravitonCert.Studies.GodelOntological
 
 namespace GravitonCert
 
@@ -31,7 +32,8 @@ def allStudies : List StudyCertificate := [
   Studies.PostQuantumAgentAuth.studyCertificate,
   Studies.BioQuantumGates.studyCertificate,
   Studies.NeuralQuantumAssembly.studyCertificate,
-  Studies.RelationalTemporalBinding.studyCertificate
+  Studies.RelationalTemporalBinding.studyCertificate,
+  Studies.GodelOntological.studyCertificate
 ]
 
 end GravitonCert
