@@ -233,6 +233,218 @@ theorem scott_godel_system_is_consistent :
     ∃ (_ : GodelScottSystem Unit Unit), True :=
   ⟨trivialGodelScottModel, trivial⟩
 
+/--
+`GO-09` (Monotheism / Leibnizian Uniqueness):
+In any `GodelScottSystem`, any two God-like entities at world `w` are indiscernible
+across all properties (`∀ P, P x w ↔ P y w`).
+-/
+theorem godlike_leibniz_uniqueness {W E : Type} (S : GodelScottSystem W E)
+    (x y : E) (w : W) (hGx : Godlike S.Pos x w) (hGy : Godlike S.Pos y w) :
+    ∀ P : MProperty W E, P x w ↔ P y w := by
+  intro P
+  constructor
+  · intro hPx
+    have hPosP : S.Pos P w :=
+      Classical.byContradiction fun hNotPos =>
+        hGx (mNot P) ((S.A1 P w).mpr hNotPos) hPx
+    exact hGy P hPosP
+  · intro hPy
+    have hPosP : S.Pos P w :=
+      Classical.byContradiction fun hNotPos =>
+        hGy (mNot P) ((S.A1 P w).mpr hNotPos) hPy
+    exact hGx P hPosP
+
+/-!
+## C. Anthony Anderson's (1990) Non-Collapsing Emendation & 2-World Countermodel
+
+Anderson weakened `A1` from a biconditional (`Pos (¬P) ↔ ¬ Pos P`) to one-way
+consistency (`Pos P → ¬ Pos (¬P)`), allowing *indifferent* (contingent) properties,
+and tightened `Godlike` and `Essence` to operate on necessary properties.
+Below we prove that Anderson's system still derives `□ ∃ x, GodlikeA x` AND construct
+an explicit 2-world (`Bool`) Kripke model where modal collapse fails (`∃ Q w, Q w ∧ ¬ □ Q w`).
+-/
+
+/-- Anderson's (1990) God-likeness: possesses a property necessarily iff it is positive. -/
+def GodlikeA {W E : Type} (R : W → W → Prop) (Pos : MProperty W E → W → Prop) (x : E) (w : W) : Prop :=
+  ∀ P, Pos P w ↔ box R (fun v => P x v) w
+
+/-- Anderson's (1990) Essence: `φ` necessarily entails `ψ` iff `x` has `ψ` necessarily. -/
+def EssenceA {W E : Type} (R : W → W → Prop) (φ : MProperty W E) (x : E) (w : W) : Prop :=
+  ∀ ψ : MProperty W E, box R (fun v => ψ x v) w ↔ box R (fun v => ∀ y, φ y v → ψ y v) w
+
+/-- Anderson's (1990) Necessary Existence. -/
+def NEA {W E : Type} (R : W → W → Prop) (x : E) (w : W) : Prop :=
+  ∀ φ : MProperty W E, EssenceA R φ x w → box R (fun v => ∃ y, φ y v) w
+
+/-- Explicit record of Anderson's (1990) emended axioms over an S5 frame. -/
+structure AndersonSystem (W E : Type) where
+  F : S5Frame W
+  Pos : MProperty W E → W → Prop
+  /-- `A1*`: Positivity is consistent (one-way only; indifferent properties are allowed). -/
+  A1_weak : ∀ P w, Pos P w → ¬ Pos (mNot P) w
+  A2 : ∀ P Q w, Pos P w → box F.R (fun v => ∀ x, P x v → Q x v) w → Pos Q w
+  A3 : ∀ w, Pos (GodlikeA F.R Pos) w
+  A4 : ∀ P w, Pos P w → box F.R (Pos P) w
+  A5 : ∀ w, Pos (NEA F.R) w
+
+/-- Anderson's system still proves necessary existence of a God-like being (`□ ∃ x, GodlikeA x`). -/
+theorem anderson_godlike_necessarily_exists {W E : Type} (S : AndersonSystem W E) (w : W) :
+    box S.F.R (fun v => ∃ x, GodlikeA S.F.R S.Pos x v) w := by
+  have hDia : dia S.F.R (fun v => ∃ x, GodlikeA S.F.R S.Pos x v) w :=
+    Classical.byContradiction fun hNotDia => by
+      have hEntailsNot : box S.F.R (fun v => ∀ x, GodlikeA S.F.R S.Pos x v → mNot (GodlikeA S.F.R S.Pos) x v) w := by
+        intro v hRv x hGxv
+        exact False.elim (hNotDia ⟨v, hRv, ⟨x, hGxv⟩⟩)
+      have hPosNot := S.A2 (GodlikeA S.F.R S.Pos) _ w (S.A3 w) hEntailsNot
+      exact S.A1_weak (GodlikeA S.F.R S.Pos) w (S.A3 w) hPosNot
+  rcases hDia with ⟨u, hRwu, x, hGxu⟩
+  have hEss : EssenceA S.F.R (GodlikeA S.F.R S.Pos) x u := by
+    intro ψ
+    constructor
+    · intro hBoxPsi
+      have hPosPsi : S.Pos ψ u := (hGxu ψ).mpr hBoxPsi
+      have hBoxPos : box S.F.R (S.Pos ψ) u := S.A4 ψ u hPosPsi
+      intro v hRuv y hGyv
+      exact ((hGyv ψ).mp (hBoxPos v hRuv)) v (S.F.refl v)
+    · intro hEntails v hRuv
+      have hBoxGx : box S.F.R (fun t => GodlikeA S.F.R S.Pos x t) u :=
+        (hGxu (GodlikeA S.F.R S.Pos)).mp (S.A3 u)
+      exact hEntails v hRuv x (hBoxGx v hRuv)
+  have hNE : NEA S.F.R x u := ((hGxu (NEA S.F.R)).mp (S.A5 u)) u (S.F.refl u)
+  have hBoxU : box S.F.R (fun v => ∃ y, GodlikeA S.F.R S.Pos y v) u :=
+    hNE (GodlikeA S.F.R S.Pos) hEss
+  intro v hRwv
+  exact hBoxU v (S.F.trans (S.F.symm hRwu) hRwv)
+
+/-- Concrete 2-world (`Bool`) Kripke model satisfying all of Anderson's axioms (`A1*`–`A5`). -/
+def twoWorldAndersonModel : AndersonSystem Bool Unit where
+  F := {
+    R := fun _ _ => True
+    refl := fun _ => trivial
+    symm := fun _ => trivial
+    trans := fun _ _ => trivial
+  }
+  Pos := fun P _ => ∀ v : Bool, P () v
+  A1_weak := fun _ _ hP hNotP => hNotP true (hP true)
+  A2 := fun _ _ _ hP hImp v => hImp v trivial () (hP v)
+  A3 := fun _ _ _ => ⟨fun h v _ => h v, fun h v => h v trivial⟩
+  A4 := fun _ _ hP _ _ => hP
+  A5 := fun _ _ φ hEss v _ =>
+    ⟨(), ((hEss φ).mpr (fun _ _ _ h => h)) v trivial⟩
+
+/--
+`GO-10` (Anderson's 1990 Non-Collapsing Theorem + 2-World Contingent Countermodel):
+Proves BOTH that (1) every `AndersonSystem` still derives `□ ∃ x, GodlikeA x`, AND
+(2) modal collapse is FALSE in `twoWorldAndersonModel`: there exists a contingent truth
+`Q : MProp Bool` that holds at world `true` but does NOT hold necessarily (`¬ □ Q true`).
+-/
+theorem anderson_avoids_modal_collapse :
+    (∀ {W E : Type} (S : AndersonSystem W E) (w : W),
+      box S.F.R (fun v => ∃ x, GodlikeA S.F.R S.Pos x v) w) ∧
+    (∃ (Q : MProp Bool) (w : Bool),
+      Q w ∧ ¬ box twoWorldAndersonModel.F.R Q w) := by
+  refine ⟨fun S w => anderson_godlike_necessarily_exists S w, ?_⟩
+  refine ⟨fun b => b = true, true, rfl, ?_⟩
+  intro hBox
+  have hFalse : false = true := hBox false trivial
+  exact Bool.noConfusion hFalse
+
+/-!
+## Information-Theoretic Phase Transition: Modal Collapse = Zero Counterfactual Variance
+
+Bridges higher-order modal metaphysics directly to statistical information theory:
+- Under Gödel–Scott (`A1` biconditional), EVERY rational observable `X : W → Rat` over
+  any normalized finite distribution of accessible worlds is forced to have exact
+  counterfactual variance `Var(X) = 0` (zero distinguishable alternatives, zero modal entropy).
+- Dropping a single logical arrow (`←` in `A1`, yielding Anderson's 1990 system) preserves
+  `□ ∃ x, GodlikeA x` while restoring strictly positive counterfactual variance (`Var(X) = 1 > 0`).
+-/
+
+/-- Total probability mass of a finite weighted list of possible worlds. -/
+def totalWeight {W : Type} : List (W × Rat) → Rat
+  | [] => 0
+  | (_, p) :: rest => p + totalWeight rest
+
+/-- Expectation `∑ p_i X(w_i)` of a rational observable over weighted possible worlds. -/
+def modalExpectation {W : Type} (X : W → Rat) : List (W × Rat) → Rat
+  | [] => 0
+  | (w, p) :: rest => p * X w + modalExpectation X rest
+
+/-- Counterfactual variance `∑ p_i (X(w_i) - μ)^2` over weighted possible worlds. -/
+def modalVariance {W : Type} (X : W → Rat) (μ : Rat) : List (W × Rat) → Rat
+  | [] => 0
+  | (w, p) :: rest => p * (X w - μ) * (X w - μ) + modalVariance X μ rest
+
+private theorem modalExpectation_const {W : Type} (X : W → Rat) (c : Rat) :
+    ∀ dist : List (W × Rat), (∀ wp ∈ dist, X wp.1 = c) →
+      modalExpectation X dist = c * totalWeight dist
+  | [], _ => by simp [modalExpectation, totalWeight]
+  | (w, p) :: rest, hAll => by
+    have hw : X w = c := hAll (w, p) (List.Mem.head _)
+    have hRest : modalExpectation X rest = c * totalWeight rest :=
+      modalExpectation_const X c rest (fun wp hMem => hAll wp (List.Mem.tail _ hMem))
+    simp only [modalExpectation, totalWeight, hw, hRest]
+    grind
+
+private theorem modalVariance_const_zero {W : Type} (X : W → Rat) (μ : Rat) :
+    ∀ dist : List (W × Rat), (∀ wp ∈ dist, X wp.1 = μ) →
+      modalVariance X μ dist = 0
+  | [], _ => by simp [modalVariance]
+  | (w, p) :: rest, hAll => by
+    have hw : X w = μ := hAll (w, p) (List.Mem.head _)
+    have hRest : modalVariance X μ rest = 0 :=
+      modalVariance_const_zero X μ rest (fun wp hMem => hAll wp (List.Mem.tail _ hMem))
+    simp only [modalVariance, hw, hRest]
+    grind
+
+/--
+`GO-11` (Modal Collapse Forces Zero Counterfactual Variance):
+In any `GodelScottSystem W E`, for any base world `w₀`, any observable `X : W → Rat`,
+and any normalized finite distribution `dist` supported on worlds accessible from `w₀`:
+  1. `X` is identically constant on all accessible worlds (`∀ v, R w₀ v → X v = X w₀`),
+  2. Its modal expectation equals `X w₀`, and
+  3. Its exact counterfactual variance across possible worlds is identically `0`.
+-/
+theorem godel_scott_zero_counterfactual_variance {W E : Type}
+    (S : GodelScottSystem W E) (w₀ : W) (X : W → Rat)
+    (dist : List (W × Rat))
+    (hAcc : ∀ wp ∈ dist, S.F.R w₀ wp.1)
+    (hNorm : totalWeight dist = 1) :
+    (∀ v, S.F.R w₀ v → X v = X w₀) ∧
+    modalExpectation X dist = X w₀ ∧
+    modalVariance X (modalExpectation X dist) dist = 0 := by
+  have hConst : ∀ v, S.F.R w₀ v → X v = X w₀ := by
+    have hBox := ((sobel_modal_collapse S (fun v => X v = X w₀) w₀).1).mp rfl
+    exact hBox
+  have hOnDist : ∀ wp ∈ dist, X wp.1 = X w₀ := fun wp hMem => hConst wp.1 (hAcc wp hMem)
+  have hExp : modalExpectation X dist = X w₀ := by
+    rw [modalExpectation_const X (X w₀) dist hOnDist, hNorm]
+    grind
+  have hVar : modalVariance X (modalExpectation X dist) dist = 0 := by
+    rw [hExp]
+    exact modalVariance_const_zero X (X w₀) dist hOnDist
+  exact ⟨hConst, hExp, hVar⟩
+
+/--
+`GO-12` (1-Bit Modal Phase Transition Under Anderson's Emendation):
+In `twoWorldAndersonModel`, weakening `A1` by one logical arrow (`←`) preserves
+`□ ∃ x, GodlikeA x` while admitting a balanced binary observable `X(true)=1, X(false)=-1`
+with unit probability weight, zero mean, and strictly positive counterfactual variance `Var(X) = 1 > 0`.
+-/
+theorem anderson_preserves_positive_counterfactual_variance :
+    let dist : List (Bool × Rat) := [(true, (1 : Rat) / 2), (false, (1 : Rat) / 2)]
+    let X : Bool → Rat := fun b => if b then 1 else -1
+    box twoWorldAndersonModel.F.R (fun v => ∃ x, GodlikeA twoWorldAndersonModel.F.R twoWorldAndersonModel.Pos x v) true ∧
+    totalWeight dist = 1 ∧
+    modalExpectation X dist = 0 ∧
+    modalVariance X (modalExpectation X dist) dist = 1 ∧
+    modalVariance X (modalExpectation X dist) dist > 0 := by
+  refine ⟨anderson_godlike_necessarily_exists twoWorldAndersonModel true, ?_, ?_, ?_, ?_⟩
+  · simp [totalWeight]; grind
+  · simp [modalExpectation]; grind
+  · simp [modalVariance, modalExpectation]; grind
+  · simp [modalVariance, modalExpectation]; grind
+
 /-- Master epistemic certificate for Study 14 (`GodelOntological`). -/
 def studyCertificate : StudyCertificate := {
   studyId := "godel-ontological-modal-collapse"
@@ -322,7 +534,35 @@ def studyCertificate : StudyCertificate := {
       claimKind := "theorem"
       summary := "Constructs a concrete 1-world, 1-entity model satisfying A1–A5 and S5 simultaneously, certifying logical consistency while illustrating deterministic collapse."
       assumptionIds := []
-      doesNotEstablish := ["Consistency of an axiom system establishes freedom from contradiction, not physical or metaphysical truth."] }
+      doesNotEstablish := ["Consistency of an axiom system establishes freedom from contradiction, not physical or metaphysical truth."] },
+    { id := "GO-09"
+      title := "Monotheism (Leibnizian Uniqueness of God-Like Entities)"
+      leanDecl := ``godlike_leibniz_uniqueness
+      claimKind := "theorem"
+      summary := "Proves that in any GodelScottSystem, any two God-like entities at world w share identical properties (∀ P, P x w ↔ P y w)."
+      assumptionIds := ["GO-A1_positivity_completeness"]
+      doesNotEstablish := ["Establishes indiscernibility across properties (Leibniz equality), not empirical identity."] },
+    { id := "GO-10"
+      title := "Anderson's 1990 Non-Collapsing Emendation & 2-World Contingent Countermodel"
+      leanDecl := ``anderson_avoids_modal_collapse
+      claimKind := "theorem"
+      summary := "Formalizes C. Anthony Anderson's (1990) weakened positivity system (allowing indifferent properties), proves □ ∃ x, GodlikeA x still follows, and exhibits an explicit 2-world Bool Kripke model where modal collapse fails (∃ Q w, Q w ∧ ¬ □ Q w)."
+      assumptionIds := ["GO-A0_kripke_s5_frame"]
+      doesNotEstablish := ["Showing a non-collapsing variant exists establishes logical independence of modal collapse from weakened positivity, not the real-world truth of Anderson's axioms."] },
+    { id := "GO-11"
+      title := "Information-Theoretic Collapse: Gödel–Scott Forces Exact Zero Counterfactual Variance"
+      leanDecl := ``godel_scott_zero_counterfactual_variance
+      claimKind := "exclusion_bound"
+      summary := "Proves that in any GodelScottSystem, every rational observable X : W → Rat over any normalized finite distribution of accessible worlds is identically constant and has exact statistical variance Var(X) = 0 (zero counterfactual information)."
+      assumptionIds := ["GO-A0_kripke_s5_frame", "GO-A1_positivity_completeness", "GO-A2_entailment_closure", "GO-A3_godlike_positive", "GO-A4_positivity_necessary", "GO-A5_necessary_existence_positive"]
+      doesNotEstablish := ["Applies to modal variance over accessible worlds under full higher-order comprehension; does not forbid variance across non-accessible frames or weakened positivity systems."] },
+    { id := "GO-12"
+      title := "Single-Arrow Phase Transition: Anderson's System Preserves Positive Counterfactual Variance (Var = 1 > 0)"
+      leanDecl := ``anderson_preserves_positive_counterfactual_variance
+      claimKind := "theorem"
+      summary := "Proves that dropping the ← direction of Axiom A1 preserves □ ∃ x, GodlikeA x while admitting a balanced binary observable on twoWorldAndersonModel with exact Var(X) = 1 > 0 (one bit of modal information)."
+      assumptionIds := ["GO-A0_kripke_s5_frame"]
+      doesNotEstablish := ["Demonstrates a sharp 0-variance vs. >0-variance logical phase transition governed by Axiom A1, not empirical cosmology."] }
   ]
   openGates := [
     { id := "GO-GATE-01"

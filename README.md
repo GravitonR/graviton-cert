@@ -27,7 +27,7 @@ Most formalization efforts either build general textbook libraries (like `Mathli
 3. **Explicit Non-Claims (`does_not_establish`)** — what the proof formally does *not* prove.
 4. **Open Empirical Gates** — unmeasured biological, physical, or theoretical obligations that mathematics alone cannot close.
 
-## Included Certified Studies (v1.7.1 — 129/129 Kernel-Verified Claims across 14 Studies)
+## Included Certified Studies (v1.7.1 — 133/133 Kernel-Verified Claims across 14 Studies)
 
 All active research lines on `gravitonresearch.org` are formally verified with zero external dependencies beyond Lean 4's core kernel (`0 sorryAx`, `0 custom axioms`, zero floating-point proofs):
 
@@ -46,7 +46,7 @@ All active research lines on `gravitonresearch.org` are formally verified with z
 | **`SpinChemistry`** (5 claims) | Quantum Biology / Kinetics | Exact steady-state & SI-unit accounting; opposite-shift antisymmetry; **Universal Pathway Exclusion Theorem** (`|Δŷ| ≤ G_max F_max B_Φ / k_min < δ_y`); 4 typed open wet-lab `EmpiricalGate`s. |
 | **`CircadianTiming`** (4 claims) | Circadian Psychophysics / Timing Reliability | Scale-invariance of `CV²`; universal Kuramoto bounds `0 ≤ R_φ² ≤ 1`; statistical identifiability of `κ > 0`; tier classifier soundness (`CT-04`); paired with **ChronoScope** (`/lab/chronoscope/`). |
 | **`ObservationWindow`** (7 claims, 0 open gates) | Quantum Many-Body Dynamics | Exact 4-qubit Majorana Clifford algebra (64 pairs); spectator conservation across all 35 quartic terms; exact 4-block 2×2 Clifford reduction; **zero-floating-point rational-interval proof** of the window sign reversal between `[12,24]` and `[36,48]` (`propext` only). |
-| **`GodelOntological`** (8 claims) | Formal Philosophy / Higher-Order S5 Modal Logic | Zero-dependency Lean 4 formalization of Kripke S5 modal logic (`GO-01`), Kurt Gödel's (1970) & Dana Scott's (1972) ontological proof of a necessary God-like being (`GO-02`–`05`), Benzmüller–Woltzenlogel Paleo's proof that Gödel's 1970 Essence omission derives `False` (`GO-06`, pure constructive), Jordan Howard Sobel's (1987) **Modal Collapse Theorem** (`Q ↔ □Q`, erasing contingency/free will under the exact same axioms, `GO-07`), and a concrete 1-world/1-entity consistency model (`GO-08`, pure constructive). |
+| **`GodelOntological`** (12 claims) | Formal Philosophy / Higher-Order S5 Modal Logic & Information Theory | Zero-dependency Lean 4 formalization of Kripke S5 modal logic (`GO-01`), Kurt Gödel's (1970) & Dana Scott's (1972) ontological proof (`GO-02`–`05`) + Monotheism/Leibniz uniqueness (`GO-09`), Benzmüller–Woltzenlogel Paleo's 1970 inconsistency proof (`GO-06`), Sobel's (1987) Modal Collapse (`GO-07`) + 1-world witness (`GO-08`), C. Anthony Anderson's (1990) non-collapsing fix + explicit 2-world contingent countermodel (`GO-10`), and a formal **Modal Information-Theoretic Phase Transition**: proving Gödel–Scott forces exact `Var(X) = 0` for every rational observable over accessible worlds (`GO-11`) while dropping a single logical arrow (`←` in `A1`) preserves `□ ∃ x, GodlikeA x` with `Var(X) = 1 > 0` (`GO-12`). |
 
 ## Preprint, PDF & JOSS Peer-Review Package
 
