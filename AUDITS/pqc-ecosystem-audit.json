@@ -1,0 +1,86 @@
+{
+  "title": "Live CNSA 2.0 Open-Source PQC Ecosystem Audit (HQC-06..HQC-10)",
+  "audited_utc": "2026-12-05T04:14:13Z",
+  "targets_audited": 7,
+  "total_lines_scanned": 3594,
+  "total_findings": 0,
+  "results": [
+    {
+      "lines": 2531,
+      "finding_count": 0,
+      "findings": [],
+      "barrett_20159_signed_present": false,
+      "barrett_20158_unsigned_present": false,
+      "project": "OpenSSL (master)",
+      "repo": "openssl/openssl",
+      "path": "crypto/ml_kem/ml_kem.c",
+      "status": "AUDITED"
+    },
+    {
+      "lines": 41,
+      "finding_count": 0,
+      "findings": [],
+      "barrett_20159_signed_present": false,
+      "barrett_20158_unsigned_present": false,
+      "project": "PQClean ML-KEM-768 (clean)",
+      "repo": "PQClean/PQClean",
+      "path": "crypto_kem/ml-kem-768/clean/reduce.c",
+      "status": "AUDITED"
+    },
+    {
+      "lines": 164,
+      "finding_count": 0,
+      "findings": [],
+      "barrett_20159_signed_present": false,
+      "barrett_20158_unsigned_present": false,
+      "project": "PQClean ML-KEM-768 (kem)",
+      "repo": "PQClean/PQClean",
+      "path": "crypto_kem/ml-kem-768/clean/kem.c",
+      "status": "AUDITED"
+    },
+    {
+      "lines": 138,
+      "finding_count": 0,
+      "findings": [],
+      "barrett_20159_signed_present": false,
+      "barrett_20158_unsigned_present": false,
+      "project": "PQClean HQC-128 (kem)",
+      "repo": "PQClean/PQClean",
+      "path": "crypto_kem/hqc-128/clean/kem.c",
+      "status": "AUDITED"
+    },
+    {
+      "lines": 193,
+      "finding_count": 0,
+      "findings": [],
+      "barrett_20159_signed_present": false,
+      "barrett_20158_unsigned_present": false,
+      "project": "PQClean HQC-128 (reed_muller)",
+      "repo": "PQClean/PQClean",
+      "path": "crypto_kem/hqc-128/clean/reed_muller.c",
+      "status": "AUDITED"
+    },
+    {
+      "lines": 192,
+      "finding_count": 0,
+      "findings": [],
+      "barrett_20159_signed_present": false,
+      "barrett_20158_unsigned_present": false,
+      "project": "RustCrypto ml-kem (compress)",
+      "repo": "RustCrypto/KEMs",
+      "path": "ml-kem/src/compress.rs",
+      "status": "AUDITED"
+    },
+    {
+      "lines": 335,
+      "finding_count": 0,
+      "findings": [],
+      "barrett_20159_signed_present": false,
+      "barrett_20158_unsigned_present": false,
+      "project": "RustCrypto ml-kem (decap)",
+      "repo": "RustCrypto/KEMs",
+      "path": "ml-kem/src/decapsulation_key.rs",
+      "status": "AUDITED"
+    }
+  ]
+}

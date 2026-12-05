@@ -1,0 +1,119 @@
+{
+  "title": "Warped 5D Gravity Confrontation with E\u00f6t-Wash (2020) & MICROSCOPE (2022)",
+  "references": [
+    "Lee et al., Phys. Rev. Lett. 124, 101101 (2020) [E\u00f6t-Wash sub-mm torsion balance]",
+    "Touboul et al., Phys. Rev. Lett. 129, 121102 (2022) [MICROSCOPE final EP bound |eta| < 1.5e-15]"
+  ],
+  "derived_bounds": {
+    "max_allowed_flat_R5_um": 33.2,
+    "min_first_kk_mass_meV": 5.94,
+    "min_radion_mass_eot_wash_meV": 3.8
+  },
+  "benchmarks": [
+    {
+      "name": "Unstabilized Flat 5D (R5 = 100 um, m_phi = 0)",
+      "R5_m": 0.0001,
+      "kL": 0.0,
+      "m_radion_ev": 0.0,
+      "lam_kk_m": 0.0001,
+      "m1_kk_ev": 0.001973269804,
+      "lam_rad_m": null,
+      "eot_wash_kk_limit": 0.045000000000000005,
+      "kk_passes_eot_wash": false,
+      "radion_passes_eot_wash": false,
+      "eta_microscope_pred": 0.0003333333333333333,
+      "radion_passes_microscope": false,
+      "verdict": "EXCLUDED"
+    },
+    {
+      "name": "Unstabilized Flat 5D (R5 = 10 um, m_phi = 0)",
+      "R5_m": 1e-05,
+      "kL": 0.0,
+      "m_radion_ev": 0.0,
+      "lam_kk_m": 1e-05,
+      "m1_kk_ev": 0.019732698039999996,
+      "lam_rad_m": null,
+      "eot_wash_kk_limit": 1000.0,
+      "kk_passes_eot_wash": true,
+      "radion_passes_eot_wash": false,
+      "eta_microscope_pred": 0.0003333333333333333,
+      "radion_passes_microscope": false,
+      "verdict": "EXCLUDED"
+    },
+    {
+      "name": "Stabilized Flat 5D Margin (R5 = 60 um, m_phi = 10 meV)",
+      "R5_m": 6e-05,
+      "kL": 0.0,
+      "m_radion_ev": 0.01,
+      "lam_kk_m": 6e-05,
+      "m1_kk_ev": 0.0032887830066666663,
+      "lam_rad_m": 1.973269804e-05,
+      "eot_wash_kk_limit": 0.21680211887288647,
+      "kk_passes_eot_wash": false,
+      "radion_passes_eot_wash": true,
+      "eta_microscope_pred": 0.0,
+      "radion_passes_microscope": true,
+      "verdict": "EXCLUDED"
+    },
+    {
+      "name": "Stabilized Flat 5D Frontier (R5 = 25 um, m_phi = 10 meV)",
+      "R5_m": 2.5e-05,
+      "kL": 0.0,
+      "m_radion_ev": 0.01,
+      "lam_kk_m": 2.5e-05,
+      "m1_kk_ev": 0.007893079216,
+      "lam_rad_m": 1.973269804e-05,
+      "eot_wash_kk_limit": 8.064959659424995,
+      "kk_passes_eot_wash": true,
+      "radion_passes_eot_wash": true,
+      "eta_microscope_pred": 0.0,
+      "radion_passes_microscope": true,
+      "verdict": "SURVIVES_BOTH"
+    },
+    {
+      "name": "Stabilized Flat 5D Tight (R5 = 5 um, m_phi = 50 meV)",
+      "R5_m": 5e-06,
+      "kL": 0.0,
+      "m_radion_ev": 0.05,
+      "lam_kk_m": 5e-06,
+      "m1_kk_ev": 0.03946539607999999,
+      "lam_rad_m": 3.946539608e-06,
+      "eot_wash_kk_limit": 16000.0,
+      "kk_passes_eot_wash": true,
+      "radion_passes_eot_wash": true,
+      "eta_microscope_pred": 0.0,
+      "radion_passes_microscope": true,
+      "verdict": "SURVIVES_BOTH"
+    },
+    {
+      "name": "Warped RS1 TeV-Scale (k^-1 = l_Pl, kL = 35, m_phi = 100 GeV)",
+      "R5_m": 1.616e-35,
+      "kL": 35.0,
+      "m_radion_ev": 100000000000.0,
+      "lam_kk_m": 2.562997738938504e-20,
+      "m1_kk_ev": 7699069624685.869,
+      "lam_rad_m": 1.9732698039999998e-18,
+      "eot_wash_kk_limit": 2.3174325774372714e+61,
+      "kk_passes_eot_wash": true,
+      "radion_passes_eot_wash": true,
+      "eta_microscope_pred": 0.0,
+      "radion_passes_microscope": true,
+      "verdict": "SURVIVES_BOTH"
+    },
+    {
+      "name": "Warped RS1 Intermediate (k^-1 = 10^-20 m, kL = 20, m_phi = 1 MeV)",
+      "R5_m": 1e-20,
+      "kL": 20.0,
+      "m_radion_ev": 1000000.0,
+      "lam_kk_m": 4.851651954097902e-12,
+      "m1_kk_ev": 40672.12204563223,
+      "lam_rad_m": 1.9732698039999998e-13,
+      "eot_wash_kk_limit": 1.8048513878454162e+28,
+      "kk_passes_eot_wash": true,
+      "radion_passes_eot_wash": true,
+      "eta_microscope_pred": 0.0,
+      "radion_passes_microscope": true,
+      "verdict": "SURVIVES_BOTH"
+    }
+  ]
+}

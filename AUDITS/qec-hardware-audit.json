@@ -1,0 +1,113 @@
+{
+  "title": "Exact CSS Stabilizer Verification & Hardware QEC Architecture Audit (QEC-01..QEC-08)",
+  "codes_verified": [
+    {
+      "code": "Google Willow/Sycamore Rotated Surface d=3 [[9,1,3]]",
+      "n": 9,
+      "m_x": 4,
+      "m_z": 4,
+      "rank_hx": 4,
+      "rank_hz": 4,
+      "logical_k": 1,
+      "rate_k_over_n": 0.1111,
+      "css_orthogonality_violations": 0,
+      "x_check_weights": [
+        2,
+        4
+      ],
+      "z_check_weights": [
+        2,
+        4
+      ],
+      "exact_match": true,
+      "logical_z_commutes_hx": true,
+      "greedy_decoder_audit_p003": {
+        "samples": 2000,
+        "syndrome_inconsistent": 0,
+        "silent_logical_failures": 0,
+        "low_weight_symmetry_traps": []
+      }
+    },
+    {
+      "code": "Google Willow/Sycamore Rotated Surface d=5 [[25,1,5]]",
+      "n": 25,
+      "m_x": 12,
+      "m_z": 12,
+      "rank_hx": 12,
+      "rank_hz": 12,
+      "logical_k": 1,
+      "rate_k_over_n": 0.04,
+      "css_orthogonality_violations": 0,
+      "x_check_weights": [
+        2,
+        4
+      ],
+      "z_check_weights": [
+        2,
+        4
+      ],
+      "exact_match": true,
+      "logical_z_commutes_hx": true,
+      "greedy_decoder_audit_p003": {
+        "samples": 2000,
+        "syndrome_inconsistent": 0,
+        "silent_logical_failures": 0,
+        "low_weight_symmetry_traps": []
+      }
+    },
+    {
+      "code": "Google Willow/Sycamore Rotated Surface d=7 [[49,1,7]]",
+      "n": 49,
+      "m_x": 24,
+      "m_z": 24,
+      "rank_hx": 24,
+      "rank_hz": 24,
+      "logical_k": 1,
+      "rate_k_over_n": 0.0204,
+      "css_orthogonality_violations": 0,
+      "x_check_weights": [
+        2,
+        4
+      ],
+      "z_check_weights": [
+        2,
+        4
+      ],
+      "exact_match": true,
+      "logical_z_commutes_hx": true,
+      "greedy_decoder_audit_p003": {
+        "samples": 2000,
+        "syndrome_inconsistent": 5,
+        "silent_logical_failures": 0,
+        "low_weight_symmetry_traps": []
+      }
+    },
+    {
+      "code": "IBM Gross Code Bivariate Bicycle qLDPC [[144,12,12]]",
+      "n": 144,
+      "m_x": 72,
+      "m_z": 72,
+      "rank_hx": 66,
+      "rank_hz": 66,
+      "logical_k": 12,
+      "rate_k_over_n": 0.0833,
+      "css_orthogonality_violations": 0,
+      "x_check_weights": [
+        6
+      ],
+      "z_check_weights": [
+        6
+      ],
+      "exact_match": true
+    }
+  ],
+  "hardware_scaling_reference": {
+    "paper": "Google Quantum AI, Nature 638, 920-926 (2025) [arXiv:2408.13687]",
+    "published_lambda": 2.14,
+    "eps_d3": 0.003028,
+    "eps_d5": 0.00143,
+    "eps_d7_predicted_from_lambda": 0.000668,
+    "gross_vs_willow_d7_encoding_rate_gain": 4.08
+  },
+  "all_css_exact_pass": true
+}
