@@ -306,6 +306,190 @@ theorem asimov_deadlock_vs_lexicographic_consistency
     exact hAllowHarm.1 hIsHarm
   · exact ⟨hSafeNoHarm, Or.inr hIsFallback⟩
 
+/-! ## 5. Real Security Vulnerability in Naive `AIS-07` & Linear Conservation Fix (`AIS-09` – `AIS-10`) -/
+
+/--
+`AIS-09` (Multi-Agent Budget-Amplification Exploit Against Naive Non-Linear `AIS-07`):
+Proves that monotonic non-linear delegation (`child.maxSpend ≤ parent.maxSpend`) is
+insufficient to bound *cumulative* spend: a `$100` root capability can validly delegate
+to two children who each pass `delegatesTo` and `firewallAllows`, yet spend `$200 > $100`.
+-/
+theorem naive_delegation_budget_amplification_exploit :
+    let capRoot : Capability Bool := { maxSpend := 100, allowedTool := fun _ => true, requiresHuman := false }
+    let capChildA : Capability Bool := { maxSpend := 100, allowedTool := fun _ => true, requiresHuman := false }
+    let capChildB : Capability Bool := { maxSpend := 100, allowedTool := fun _ => true, requiresHuman := false }
+    let actA : ProposedAction Bool := { tool := true, spend := 100, humanSigned := false }
+    let actB : ProposedAction Bool := { tool := true, spend := 100, humanSigned := false }
+    delegatesTo capRoot capChildA ∧
+    delegatesTo capRoot capChildB ∧
+    firewallAllows capChildA actA ∧
+    firewallAllows capChildB actB ∧
+    actA.spend + actB.spend > capRoot.maxSpend := by
+  refine ⟨⟨by decide, fun _ h => h, fun h => h⟩,
+          ⟨by decide, fun _ h => h, fun h => h⟩,
+          ⟨by decide, rfl, fun h => False.elim (Bool.noConfusion h)⟩,
+          ⟨by decide, rfl, fun h => False.elim (Bool.noConfusion h)⟩,
+          ?_⟩
+  simp
+  grind
+
+/-- Sum of remaining linear capability budgets across all active agents. -/
+def poolSum : List (Nat × Rat) → Rat
+  | [] => 0
+  | (_, b) :: rest => b + poolSum rest
+
+/-- Every active token holds a non-negative budget. -/
+def allNonNeg : List (Nat × Rat) → Prop
+  | [] => True
+  | (_, b) :: rest => b ≥ 0 ∧ allNonNeg rest
+
+private theorem poolSum_append (xs ys : List (Nat × Rat)) :
+    poolSum (xs ++ ys) = poolSum xs + poolSum ys := by
+  induction xs with
+  | nil => simp [poolSum]; grind
+  | cons hd tl ih =>
+    rcases hd with ⟨id, b⟩
+    simp only [List.cons_append, poolSum, ih]
+    grind
+
+private theorem poolSum_nonneg (xs : List (Nat × Rat)) (h : allNonNeg xs) :
+    poolSum xs ≥ 0 := by
+  induction xs with
+  | nil => simp [poolSum]
+  | cons hd tl ih =>
+    rcases hd with ⟨id, b⟩
+    rcases h with ⟨hb, htl⟩
+    have hRest := ih htl
+    simp only [poolSum]
+    grind
+
+private theorem allNonNeg_append {xs ys : List (Nat × Rat)}
+    (hx : allNonNeg xs) (hy : allNonNeg ys) : allNonNeg (xs ++ ys) := by
+  induction xs with
+  | nil => exact hy
+  | cons hd tl ih =>
+    rcases hd with ⟨id, b⟩
+    rcases hx with ⟨hb, htl⟩
+    exact ⟨hb, ih htl⟩
+
+private theorem allNonNeg_split {xs ys : List (Nat × Rat)}
+    (h : allNonNeg (xs ++ ys)) : allNonNeg xs ∧ allNonNeg ys := by
+  induction xs with
+  | nil => exact ⟨trivial, h⟩
+  | cons hd tl ih =>
+    rcases hd with ⟨id, b⟩
+    rcases h with ⟨hb, hrest⟩
+    rcases ih hrest with ⟨htl, hys⟩
+    exact ⟨⟨hb, htl⟩, hys⟩
+
+/-- Live stateful multi-agent ledger with linear capability pool, cumulative spend, and replay nonces. -/
+structure LinearLedgerState where
+  active : List (Nat × Rat)
+  spent : Rat
+  usedNonces : List Nat
+
+/--
+Multi-step linear-capability multi-agent runtime:
+- `splitToken`: consumes parent token `(id, b)` and mints two children with `b₁ + b₂ ≤ b`.
+- `executeSpend`: debits `amt ∈ [0, b]` from an active token on a fresh nonce `n ∉ usedNonces`.
+- `revokeToken`: burns an active token `(id, b)` permanently from the pool.
+- `rejectReplay`: ignores any duplicate nonce `n ∈ usedNonces` without changing spend.
+-/
+inductive ReachableLinear : LinearLedgerState → LinearLedgerState → Prop where
+  | refl (s : LinearLedgerState) : ReachableLinear s s
+  | splitToken {s₀ s : LinearLedgerState} (pre post : List (Nat × Rat))
+      (id id₁ id₂ : Nat) (b b₁ b₂ : Rat) :
+      ReachableLinear s₀ s →
+      s.active = pre ++ (id, b) :: post →
+      b₁ ≥ 0 → b₂ ≥ 0 → b₁ + b₂ ≤ b →
+      ReachableLinear s₀ {
+        active := pre ++ (id₁, b₁) :: (id₂, b₂) :: post
+        spent := s.spent
+        usedNonces := s.usedNonces
+      }
+  | executeSpend {s₀ s : LinearLedgerState} (pre post : List (Nat × Rat))
+      (id nonce : Nat) (b amt : Rat) :
+      ReachableLinear s₀ s →
+      s.active = pre ++ (id, b) :: post →
+      amt ≥ 0 → amt ≤ b → nonce ∉ s.usedNonces →
+      ReachableLinear s₀ {
+        active := pre ++ (id, b - amt) :: post
+        spent := s.spent + amt
+        usedNonces := nonce :: s.usedNonces
+      }
+  | revokeToken {s₀ s : LinearLedgerState} (pre post : List (Nat × Rat))
+      (id : Nat) (b : Rat) :
+      ReachableLinear s₀ s →
+      s.active = pre ++ (id, b) :: post →
+      ReachableLinear s₀ {
+        active := pre ++ post
+        spent := s.spent
+        usedNonces := s.usedNonces
+      }
+  | rejectReplay {s₀ s : LinearLedgerState} (nonce : Nat) :
+      ReachableLinear s₀ s →
+      nonce ∈ s.usedNonces →
+      ReachableLinear s₀ s
+
+/--
+`AIS-10` (Linear Conservation-of-Budget Multi-Agent Safety Invariant):
+Starting from ANY initial root budget `B₀ ≥ 0` (`active = [(0, B₀)]`, `spent = 0`), across
+ANY arbitrary-length execution trace of linear token splits, subagent executions, revocations,
+and replay attempts:
+  1. Every active subagent token remains non-negative (`allNonNeg s'.active`),
+  2. Total mass `poolSum s'.active + s'.spent ≤ B₀` is globally conserved, and
+  3. Cumulative global spend across ALL subagents combined NEVER exceeds `B₀` (`s'.spent ≤ B₀`).
+-/
+theorem linear_capability_budget_conservation_invariant
+    (B₀ : Rat) (hB₀ : B₀ ≥ 0) (s' : LinearLedgerState)
+    (hReach : ReachableLinear { active := [(0, B₀)], spent := 0, usedNonces := [] } s') :
+    allNonNeg s'.active ∧
+    poolSum s'.active + s'.spent ≤ B₀ ∧
+    s'.spent ≤ B₀ := by
+  have hInv : ∀ {s₀ s₁ : LinearLedgerState}, ReachableLinear s₀ s₁ →
+      allNonNeg s₀.active →
+      allNonNeg s₁.active ∧ poolSum s₁.active + s₁.spent ≤ poolSum s₀.active + s₀.spent := by
+    intro s₀ s₁ hR hInitNN
+    induction hR with
+    | refl => exact ⟨hInitNN, by grind⟩
+    | splitToken pre post id id₁ id₂ b b₁ b₂ _ hEq hb₁ hb₂ hSum ih =>
+      rcases ih with ⟨hNN, hCons⟩
+      rw [hEq] at hNN hCons
+      rcases allNonNeg_split hNN with ⟨hPre, _, hPost⟩
+      have hNN' : allNonNeg (pre ++ (id₁, b₁) :: (id₂, b₂) :: post) :=
+        allNonNeg_append hPre ⟨hb₁, hb₂, hPost⟩
+      have hSum' : poolSum (pre ++ (id₁, b₁) :: (id₂, b₂) :: post) ≤ poolSum (pre ++ (id, b) :: post) := by
+        simp only [poolSum_append, poolSum]
+        grind
+      exact ⟨hNN', by grind⟩
+    | executeSpend pre post id nonce b amt _ hEq hAmtNN hAmtLe _ ih =>
+      rcases ih with ⟨hNN, hCons⟩
+      rw [hEq] at hNN hCons
+      rcases allNonNeg_split hNN with ⟨hPre, _, hPost⟩
+      have hRemNN : b - amt ≥ 0 := by grind
+      have hNN' : allNonNeg (pre ++ (id, b - amt) :: post) :=
+        allNonNeg_append hPre ⟨hRemNN, hPost⟩
+      have hPoolEq : poolSum (pre ++ (id, b - amt) :: post) + amt =
+          poolSum (pre ++ (id, b) :: post) := by
+        simp only [poolSum_append, poolSum]
+        grind
+      exact ⟨hNN', by grind⟩
+    | revokeToken pre post id b _ hEq ih =>
+      rcases ih with ⟨hNN, hCons⟩
+      rw [hEq] at hNN hCons
+      rcases allNonNeg_split hNN with ⟨hPre, hbNN, hPost⟩
+      have hNN' : allNonNeg (pre ++ post) := allNonNeg_append hPre hPost
+      have hDrop : poolSum (pre ++ post) ≤ poolSum (pre ++ (id, b) :: post) := by
+        simp only [poolSum_append, poolSum]
+        grind
+      exact ⟨hNN', by grind⟩
+    | rejectReplay _ _ _ ih => exact ih
+  have hInit : allNonNeg [(0, B₀)] := ⟨hB₀, trivial⟩
+  rcases hInv hReach hInit with ⟨hNN', hCons'⟩
+  have hInitMass : poolSum [(0, B₀)] + 0 = B₀ := by simp [poolSum]; grind
+  have hPoolNN : poolSum s'.active ≥ 0 := poolSum_nonneg s'.active hNN'
+  refine ⟨hNN', by grind, by grind⟩
+
 /-- Master epistemic certificate for Study 15 (`AISafetyConstraints`). -/
 def studyCertificate : StudyCertificate := {
   studyId := "ai-safety-constraints"
@@ -383,7 +567,21 @@ def studyCertificate : StudyCertificate := {
       claimKind := "theorem"
       summary := "Constructively proves that flat conflicting rules (never harm + always obey) derive False on a harmful human command, whereas a strict lexicographic gate blocks harm while keeping safe fallback actions admissible."
       assumptionIds := ["AIS-A4_formal_harm_predicate"]
-      doesNotEstablish := ["Does not solve the semantic grounding problem of deciding whether an arbitrary real-world action causes harm."] }
+      doesNotEstablish := ["Does not solve the semantic grounding problem of deciding whether an arbitrary real-world action causes harm."] },
+    { id := "AIS-09"
+      title := "Multi-Agent Budget-Amplification Exploit Against Naive Non-Linear Delegation"
+      leanDecl := ``naive_delegation_budget_amplification_exploit
+      claimKind := "exclusion_bound"
+      summary := "Exhibits a concrete counterexample where two subagents validly pass naive monotonic delegation (AIS-07) from a $100 root capability yet spend $200 > $100 combined."
+      assumptionIds := ["AIS-A3_external_monitor"]
+      doesNotEstablish := ["Shows naive per-token attenuation is insufficient for cumulative budgets, motivating linear conservation (AIS-10)."] },
+    { id := "AIS-10"
+      title := "Linear Conservation-of-Budget Multi-Agent Safety Invariant"
+      leanDecl := ``linear_capability_budget_conservation_invariant
+      claimKind := "theorem"
+      summary := "Proves by structural induction over arbitrary-length stateful traces (linear split, nonce-checked spend, revocation, replay rejection) that poolSum active + spent ≤ B₀ and cumulative spend across all subagents never exceeds B₀."
+      assumptionIds := ["AIS-A3_external_monitor"]
+      doesNotEstablish := ["Requires atomic token consumption on split/spend in the underlying runtime; does not prevent off-ledger side channels."] }
   ]
   openGates := [
     { id := "AIS-GATE-01"
