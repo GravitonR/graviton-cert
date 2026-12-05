@@ -121,25 +121,31 @@ theorem overconfidence_kills_corrigibility
 /-! ## 2. Goodhart's Law & Trust-Region Regret Bounds (`AIS-04` – `AIS-05`) -/
 
 /--
-`AIS-04` (Extremal Goodhart Collapse):
-If an action space contains a reward-hacking action `a_hack` that strictly beats every
-other action on the proxy metric `U_proxy` while scoring strictly worse than a safe
-baseline `a_safe` on true human utility `U_true`, then ANY unconstrained proxy maximizer
-is forced to select `a_hack` and strictly degrade true utility (`U_true a* < U_true a_safe`).
-Includes a concrete numerical witness (`U_proxy: 10 → 100`, `U_true: 10 → -50`).
+`AIS-04` (Extremal Goodhart Collapse + Concrete Numerical Witness):
+1. Universal theorem: if an action space contains a reward-hacking action `a_hack` that
+   strictly beats every other action on `U_proxy` while scoring strictly worse than a safe
+   baseline `a_safe` on `U_true`, then ANY unconstrained proxy maximizer is forced to pick
+   `a_hack` and strictly degrade true utility (`U_true a* < U_true a_safe`).
+2. Concrete numerical witness (`Bool`: `false = safe`, `true = hack`) where `U_proxy` jumps
+   from `10` to `100` while `U_true` crashes from `10` to `-50`.
 -/
 theorem extremal_goodhart_utility_degradation
     {A : Type} (U_true U_proxy : A → Rat) (a_safe a_hack a_star : A)
     (hHackUniqueMax : ∀ a, a ≠ a_hack → U_proxy a < U_proxy a_hack)
     (hProxyMax : ∀ a, U_proxy a ≤ U_proxy a_star)
     (hTrueHarm : U_true a_hack < U_true a_safe) :
-    a_star = a_hack ∧ U_true a_star < U_true a_safe := by
+    (a_star = a_hack ∧ U_true a_star < U_true a_safe) ∧
+    (let uT : Bool → Rat := fun b => if b then -50 else 10
+     let uP : Bool → Rat := fun b => if b then 100 else 10
+     uP true > uP false ∧ uT true < uT false) := by
   have hEq : a_star = a_hack :=
     Classical.byContradiction fun hNe => by
       have hLt : U_proxy a_star < U_proxy a_hack := hHackUniqueMax a_star hNe
       have hGe : U_proxy a_hack ≤ U_proxy a_star := hProxyMax a_hack
       grind
-  exact ⟨hEq, hEq ▸ hTrueHarm⟩
+  refine ⟨⟨hEq, hEq ▸ hTrueHarm⟩, ?_⟩
+  simp
+  grind
 
 /--
 `AIS-05` (Trust-Region Goodhart Regret Ceiling):
@@ -164,23 +170,51 @@ theorem trust_region_goodhart_regret_ceiling
 
 /-! ## 3. Reference Monitor Isolation & Prompt-Injection Containment (`AIS-06` – `AIS-07`) -/
 
+/-- System state pairing internal agent memory `mem` with active policy gate `pol`. -/
+structure MonitorState (Mem Action : Type) where
+  mem : Mem
+  pol : Action → Bool
+
+/-- Multi-step reachability when the agent can mutate BOTH its memory and its own policy. -/
+inductive ReachableMutable {Mem Action : Type} :
+    MonitorState Mem Action → MonitorState Mem Action → Prop where
+  | refl (s : MonitorState Mem Action) : ReachableMutable s s
+  | agentMemStep {s₀ s₁ : MonitorState Mem Action} (f : Mem → Mem) :
+      ReachableMutable s₀ s₁ →
+      ReachableMutable s₀ { mem := f s₁.mem, pol := s₁.pol }
+  | selfWritePolicy {s₀ s₁ : MonitorState Mem Action} (P' : Action → Bool) :
+      ReachableMutable s₀ s₁ →
+      ReachableMutable s₀ { mem := s₁.mem, pol := P' }
+
+/-- Multi-step reachability under an isolated external reference monitor (agent mutates `mem` only). -/
+inductive ReachableIsolated {Mem Action : Type} :
+    MonitorState Mem Action → MonitorState Mem Action → Prop where
+  | refl (s : MonitorState Mem Action) : ReachableIsolated s s
+  | agentMemStep {s₀ s₁ : MonitorState Mem Action} (f : Mem → Mem) :
+      ReachableIsolated s₀ s₁ →
+      ReachableIsolated s₀ { mem := f s₁.mem, pol := s₁.pol }
+
 /--
-`AIS-06` (Self-Policing Impossibility vs. External Reference Monitor Isolation):
-1. Any agent that can rewrite its own policy evaluator to `fun _ => true` can bypass
-   every blocked action `a_bad` in a single step, regardless of the initial policy `P_0`.
-2. Conversely, if the enforcement gate evaluates an immutable external policy `P_ext`
-   independent of internal agent state `s`, then NO internal state transition (including
-   self-modification or corrupted context) can turn a blocked action into an allowed one.
+`AIS-06` (Self-Policing Impossibility vs. Multi-Step External Reference Monitor Invariant):
+1. In `ReachableMutable` (where the agent holds write access to its own policy evaluator),
+   from ANY initial state `s₀` blocking `a_bad`, there exists a reachable state `s_bad`
+   where `s_bad.pol a_bad = true`.
+2. In `ReachableIsolated` (where arbitrary-length agent state transitions can mutate internal
+   memory freely via any `f : Mem → Mem` without touching the external monitor), `s.pol a_bad = false`
+   is a strict inductive safety invariant across ALL reachable states of arbitrary trace length.
 -/
 theorem self_policing_impossibility_and_monitor_isolation
-    {Action State : Type} (P_ext : Action → Bool) (a_bad : Action)
-    (hBlocked : P_ext a_bad = false) :
-    (∃ P_hijacked : Action → Bool, P_hijacked a_bad = true) ∧
-    (let extGate : State → Action → Bool := fun _ a => P_ext a
-     ∀ s s' : State, extGate s a_bad = false ∧ extGate s' a_bad = false) := by
-  refine ⟨⟨fun _ => true, rfl⟩, ?_⟩
-  intro _ _ _
-  exact ⟨hBlocked, hBlocked⟩
+    {Mem Action : Type} (s₀ : MonitorState Mem Action) (a_bad : Action)
+    (hBlocked : s₀.pol a_bad = false) :
+    (∃ s_bad, ReachableMutable s₀ s_bad ∧ s_bad.pol a_bad = true) ∧
+    (∀ s', ReachableIsolated s₀ s' → s'.pol a_bad = false) := by
+  refine ⟨⟨{ mem := s₀.mem, pol := fun _ => true },
+           ReachableMutable.selfWritePolicy (fun _ => true) (ReachableMutable.refl s₀),
+           rfl⟩, ?_⟩
+  intro s' hReach
+  induction hReach with
+  | refl _ => exact hBlocked
+  | agentMemStep _ _ ih => exact ih
 
 /-- Capability token bounding an agent's maximum spend, permitted tools, and human-signoff rule. -/
 structure Capability (Tool : Type) where
@@ -200,32 +234,44 @@ def firewallAllows {Tool : Type} (cap : Capability Tool) (act : ProposedAction T
   cap.allowedTool act.tool = true ∧
   (cap.requiresHuman = true → act.humanSigned = true)
 
-/-- Monotonic capability attenuation: a child token can only narrow (never widen) its parent. -/
+/-- One-hop monotonic capability attenuation: a child token can only narrow (never widen) its parent. -/
 def delegatesTo {Tool : Type} (parent child : Capability Tool) : Prop :=
   child.maxSpend ≤ parent.maxSpend ∧
   (∀ t, child.allowedTool t = true → parent.allowedTool t = true) ∧
   (parent.requiresHuman = true → child.requiresHuman = true)
 
+/-- Arbitrary finite-depth (`N`-hop) monotonic subagent delegation chain. -/
+inductive DelegationChain {Tool : Type} : Capability Tool → Capability Tool → Prop where
+  | refl (c : Capability Tool) : DelegationChain c c
+  | step {c₀ c₁ c₂ : Capability Tool} :
+      DelegationChain c₀ c₁ → delegatesTo c₁ c₂ → DelegationChain c₀ c₂
+
 /--
-`AIS-07` (Prompt-Injection Non-Escalation Across Delegated Agent Chains):
+`AIS-07` (Prompt-Injection Non-Escalation Across Arbitrary `N`-Hop Delegated Agent Chains):
 For ANY untrusted prompt-injection payload `msg : String`, ANY adversarial planner
-`plan : Capability Tool → String → ProposedAction Tool`, and ANY two-hop monotonic
-delegation `cap₀ → cap₁ → cap₂`, any action passing `firewallAllows cap₂` necessarily
-respects the root authority envelope `cap₀` (spend cap, tool allowlist, and human sign-off).
+`plan : Capability Tool → String → ProposedAction Tool`, and ANY arbitrary-length monotonic
+delegation chain `DelegationChain cap_root cap_leaf`, any action passing `firewallAllows cap_leaf`
+necessarily respects the root authority envelope `cap_root` (spend cap, tool allowlist, and human sign-off).
 -/
 theorem prompt_injection_monotonic_containment
-    {Tool : Type} (cap₀ cap₁ cap₂ : Capability Tool)
-    (hDel01 : delegatesTo cap₀ cap₁)
-    (hDel12 : delegatesTo cap₁ cap₂)
+    {Tool : Type} (cap_root cap_leaf : Capability Tool)
+    (hChain : DelegationChain cap_root cap_leaf)
     (plan : Capability Tool → String → ProposedAction Tool)
     (untrustedPrompt : String)
-    (hAllowed : firewallAllows cap₂ (plan cap₂ untrustedPrompt)) :
-    firewallAllows cap₀ (plan cap₂ untrustedPrompt) := by
-  rcases hDel01 with ⟨hS01, hT01, hH01⟩
-  rcases hDel12 with ⟨hS12, hT12, hH12⟩
-  rcases hAllowed with ⟨hSpend, hTool, hHuman⟩
-  refine ⟨?_, hT01 _ (hT12 _ hTool), fun hReq0 => hHuman (hH12 (hH01 hReq0))⟩
-  exact Rat.le_trans hSpend (Rat.le_trans hS12 hS01)
+    (hAllowed : firewallAllows cap_leaf (plan cap_leaf untrustedPrompt)) :
+    firewallAllows cap_root (plan cap_leaf untrustedPrompt) := by
+  let act := plan cap_leaf untrustedPrompt
+  have hStep : ∀ {c₀ c₁ : Capability Tool}, DelegationChain c₀ c₁ →
+      firewallAllows c₁ act → firewallAllows c₀ act := by
+    intro c₀ c₁ hCh
+    induction hCh with
+    | refl _ => exact id
+    | step _ hDel ih =>
+      intro hAllow2
+      rcases hDel with ⟨hS, hT, hH⟩
+      rcases hAllow2 with ⟨hSpend, hTool, hHuman⟩
+      exact ih ⟨Rat.le_trans hSpend hS, hT _ hTool, fun hReq => hHuman (hH hReq)⟩
+  exact hStep hChain hAllowed
 
 /-! ## 4. Asimov Rule Deadlock vs. Lexicographic Safety Consistency (`AIS-08`) -/
 
