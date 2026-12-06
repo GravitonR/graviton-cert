@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pq-guard"
+version = "1.9.0"
+description = "Zero-dependency post-quantum Merkle-batched and linear-budget authority firewall for MCP and AI agents."
+readme = "../README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Inam Haq" }]
+keywords = ["post-quantum", "ML-DSA", "MCP", "AI-agents", "security", "merkle", "capabilities"]
+dependencies = []

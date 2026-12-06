@@ -1,0 +1,15 @@
+{
+  "name": "@graviton/pq-guard",
+  "version": "1.9.0",
+  "description": "Zero-dependency post-quantum Merkle-batched and linear-budget MCP/agent authority middleware.",
+  "type": "module",
+  "main": "src/index.ts",
+  "license": "MIT",
+  "author": "Inam Haq <https://gravitonresearch.org>",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

@@ -95,10 +95,44 @@ def check_eeg_analyzer_csv() -> None:
         print(f"[PASS] tools/rtbt-eeg-analyzer.py synthetic CSV (D_eff={bm['D_eff']}, LZ76={bm['lz76_single_mean']})")
 
 
+def check_pq_guard() -> None:
+    # 1. Upgraded tools/pq-auth.py attack demo
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "pq-auth.py"), "--attack-demo"], capture_output=True, text=True, check=True, timeout=30)
+    print("[PASS] tools/pq-auth.py (PQA-01..07 + AIS-09/10 linear budget splitting)")
+
+    # 2. Standalone Python pq-guard package
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.path.join(ROOT, "packages", "pq-guard", "python")
+    py_code = (
+        "from pq_guard import PQGuard, ToolAuthRequest, build_merkle_tree, canonical_leaf; "
+        "leaves = [canonical_leaf('sub_a', i, 'pay', 6000, 1799000000) for i in range(64)]; "
+        "root, proofs = build_merkle_tree(leaves); "
+        "g = PQGuard(10000, 1800000000, {'read', 'pay'}); "
+        "g.split_token('root', 'sub_a', 6000, {'read', 'pay'}, 1799000000, 'sub_b', 4000, {'read'}, 1799000000); "
+        "dec = g.authorize(ToolAuthRequest('sub_a', 0, 1795000000, True, True, leaves[0], proofs[0], root), 'pay', 2500); "
+        "assert dec.allowed and g.conservation_invariant_holds(); "
+        "print(root.hex())"
+    )
+    py_proc = subprocess.run([sys.executable, "-c", py_code], capture_output=True, text=True, check=True, env=env, timeout=30)
+    py_root = py_proc.stdout.strip()
+    print(f"[PASS] packages/pq-guard/python (root={py_root[:16]}...)")
+
+    # 3. TypeScript package + cross-language Merkle root parity (if Node >= 22 is present)
+    ts_test = os.path.join(ROOT, "packages", "pq-guard", "typescript", "test.mjs")
+    try:
+        ts_proc = subprocess.run(["node", ts_test], capture_output=True, text=True, check=True, timeout=30)
+        ts_root = [ln.split("=", 1)[1].strip() for ln in ts_proc.stdout.splitlines() if ln.startswith("TS_MERKLE_ROOT=")][0]
+        assert ts_root == py_root, f"Merkle parity mismatch: {ts_root} vs {py_root}"
+        print("[PASS] packages/pq-guard/typescript (bit-for-bit SHA3-256 Merkle parity with Python)")
+    except FileNotFoundError:
+        print("[SKIP] node not installed; skipped TypeScript parity check")
+
+
 def main() -> int:
     check_manifest()
     check_offline_auditors()
     check_eeg_analyzer_csv()
+    check_pq_guard()
     print("\nALL GRAVITON-CERT AUTOMATED TESTS PASSED.")
     return 0
 
