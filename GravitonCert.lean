@@ -18,6 +18,7 @@ import GravitonCert.Studies.GodelOntological
 import GravitonCert.Studies.AISafetyConstraints
 import GravitonCert.Studies.ArrowImpossibility
 import GravitonCert.Studies.QECSpacetimeClock
+import GravitonCert.Studies.ClassicalQuantumGravity
 
 namespace GravitonCert
 
@@ -39,7 +40,8 @@ def allStudies : List StudyCertificate := [
   Studies.GodelOntological.studyCertificate,
   Studies.AISafetyConstraints.studyCertificate,
   Studies.ArrowImpossibility.studyCertificate,
-  Studies.QECSpacetimeClock.studyCertificate
+  Studies.QECSpacetimeClock.studyCertificate,
+  Studies.ClassicalQuantumGravity.studyCertificate
 ]
 
 end GravitonCert

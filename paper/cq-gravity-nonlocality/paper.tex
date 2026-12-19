@@ -1,0 +1,500 @@
+\documentclass[aps,prd,twocolumn,nofootinbib,floatfix]{revtex4-2}
+
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\braket}[2]{\langle #1|#2\rangle}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+
+\begin{document}
+
+\title{Two-Branch Correlation Ceilings and Multi-Branch Tsirelson-Bound Nonlocality\\ in Continuous Markovian Classical-Quantum Gravity}
+
+\author{Inam Haq}
+\thanks{Graviton Research Foundation, \url{https://gravitonresearch.org}. ORCID: \href{https://orcid.org/0009-0005-4331-0409}{0009-0005-4331-0409}. Lean~4 verification module (Study~18, \texttt{CQG-01}--\texttt{CQG-22}) and audit script: \url{https://github.com/GravitonR/graviton-cert} (tag \texttt{v1.10.0}).}
+\affiliation{Graviton Research Foundation}
+
+\date{\today}
+
+\begin{abstract}
+Proposals to test the quantum nature of gravity via gravitationally mediated entanglement (GME) rely on the premise that a classical gravitational field cannot entangle two isolated masses. Yet continuous, Markovian classical-quantum (CQ) theories of gravity, including the minimal-noise Di\'osi-Penrose (DP) model, violate local operations and classical communication (LOCC) through correlated noise and mass-density smearing, and can generate entanglement at short separations. Here we establish a sharp dichotomy between two-branch ($K=2$) and multi-branch ($K \geq 4$) static-branch interferometers across the entire class of continuous Markovian CQ gravity theories obeying the decoherence-diffusion (DD) trade-off $D \succeq \gamma_D D_*$ (with $\gamma_D \geq 1$), for arbitrary smearing kernels, arbitrary three-dimensional geometries, arbitrary unequal masses, arbitrary branch weights, and arbitrary extra environmental mass-density noise, without requiring plane separation or an auxiliary force measurement. Using a finite-dimensional shared-randomness local-unitary reduction, we show that every passive $K=2$ state obeys the cutoff-independent ceilings $C \leq 0.162579$ (concurrence), $\mathcal{N} \leq 0.081290$ (negativity), $E_N \leq 0.217329$ (logarithmic negativity), and rotated Pauli-witness ceilings $\sigma_1 + \sigma_2 \leq 1.162579$ and $\|T\|_1 \leq 1.325159$. We prove analytically that three-setting linear steering obeys $F_3 \leq 1$ and the Clauser-Horne-Shimony-Holt (CHSH) value obeys $S_{\mathrm{CHSH}} \leq 2$ for all $\gamma_D \geq 1$ (with symmetric thresholds $\gamma_D^{\mathrm{CHSH}} = 0.414051$ and $\gamma_D^{\mathrm{CJWR}} = 0.530381$). Solving the exact Bell-diagonal local-filtering normal form in closed form, we rule out hidden CHSH nonlocality ($S_{\mathrm{NF}} \leq \frac{2}{3}\sqrt{4+2\sqrt{2}} \approx 1.742084 < 2$, $C_{\mathrm{NF}} \leq 0.184798$) and show that the normal form admits a local hidden state (LHS) model for all projective measurements ($R_{\mathrm{NV}} \geq 1.0207 > 1$), supplemented by numerically certified projective LHS models for the unfiltered states. By contrast, active local coherent driving breaks the passive $K=2$ concurrence ceiling ($C = 0.2245$) while remaining Bell-local. Above two branches, the no-go breaks down completely: we construct an explicit two-scale $K=M^2$ interferometer that reaches $S_{\mathrm{CHSH}} = 2\sqrt{2} - 2(\sqrt{2}-1)/M$ and $E_N = \log_2[(2M^2+1)/(3M)]$ in the deep-smearing limit $d, L \ll R_0$ for \emph{any} finite $\gamma_D > 0$, saturating Tsirelson's bound $2\sqrt{2}$ as $M \to \infty$ (with $S_{\mathrm{CHSH}} = 1+\sqrt{2} \approx 2.414214$ and a probability-$1/2$ heralded unit-fidelity Bell pair already at $K=4$). We confirm these violations directly on the exact three-dimensional Gaussian-smeared DP master equation, verify uniform-lattice violations for $K \geq 5$, and derive exact closed-form entanglement and Gaussian steering thresholds ($\eta < \sqrt{2}$ and $\eta < \sqrt{5}/2$) in the continuous-variable two-mode Gaussian limit.
+\end{abstract}
+
+\maketitle
+
+%----------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+%----------------------------------------------------------------------
+
+Tabletop interferometry proposals aim to decide whether the gravitational field is quantum by placing two mesoscopic masses in spatial superpositions and searching for gravitationally mediated entanglement (GME)~\cite{Bose2017,MarlettoVedral2017,Chevalier2020,Krisnanda2020}. The standard inference is that if the two particles interact solely through a classical field, the induced channel lies inside local operations and classical communication (LOCC) and cannot create entanglement from a separable state.
+
+Consistent, completely positive hybrid theories coupling a classical gravitational field to quantum matter, however, need not be LOCC in the Newtonian limit. In the Tilloy-Di\'osi continuous-measurement-and-feedback construction~\cite{TilloyDiosi2016,TilloyDiosi2017}, sourcing a classical Poisson potential from a spatially smeared weak measurement of the mass density produces a Lindblad master equation containing both the smeared Newtonian potential and a correlated mass-density dissipator; optimizing the measurement strength recovers the Di\'osi-Penrose (DP) model~\cite{Diosi1987,Diosi1989,Ghirardi1990,Penrose1996}. More generally, Oppenheim \emph{et al.} proved that every continuous, Markovian, completely positive classical-quantum (CQ) theory of gravity obeys a decoherence-diffusion (DD) trade-off linking gravitational-field stochasticity $W$ and matter decoherence $\lambda$~\cite{Oppenheim2023NatComm}.
+
+Trillo and Navascu\'es demonstrated that this correlated dissipator permits the DP model to generate GME between two two-branch masses whenever their separation $d$ falls below a critical fraction of the Gaussian smearing scale $R_0$ ($d < 0.850872\,R_0$ collinearly and $d < 2.21093\,R_0$ transversally)~\cite{TrilloNavascues2025}. Angeli and Carlesso extended this finding to Gaussian Markovian hybrid models~\cite{AngeliCarlesso2025}, and subsequent work analyzed experimental collapse constraints~\cite{XENONnT2026,LISAPathfinder2025,Aspelmeyer2026,Piccione2025}, minimal single-body noise thresholds~\cite{Fabiano2026}, and phase-coherence signatures~\cite{Feng2026}. Recently, Braccini \emph{et al.} derived the general entanglement-existence condition $4\Gamma_l^2 - \Gamma_e^2 < \dot{\phi}_e^2$ across all continuous Markovian CQ gravity theories and showed that for plane-separated masses obeying the DD trade-off, generating GME forces the gravitational attraction at separation $d$ to drop below $16\%$ of its Newtonian value, requiring $R_0$ near the millimetre scale~\cite{Braccini2026}.
+
+Those results leave open two concrete questions that govern how a correlation-only experiment should be interpreted:
+\begin{enumerate}
+\item Even when entanglement \emph{is} allowed ($4\Gamma_l^2 - \Gamma_e^2 < \dot{\phi}_e^2$), what are the sharp, cutoff-independent upper bounds on finite-time entanglement, Einstein-Podolsky-Rosen (EPR) steering, and Bell nonlocality across all continuous Markovian CQ gravity theories, without assuming plane separation, isotropic Gaussian smearing, or an auxiliary force measurement?
+\item How do those bounds change when each particle occupies $K > 2$ spatial branches (or a continuous Gaussian wavepacket), or when active local coherent control is applied during the interaction?
+\end{enumerate}
+
+The answer is a sharp structural split between $K=2$ and $K \geq 4$. In passive two-branch interferometers, the DD trade-off locks every continuous Markovian CQ gravity model below universal, geometry-independent ceilings on concurrence ($C \leq 0.162579$), negativity ($\mathcal{N} \leq 0.081290$), and every two- or three-term Pauli witness, and strictly forbids CHSH Bell violation ($S_{\mathrm{CHSH}} \leq 2$) and three-setting steering ($F_3 \leq 1$). Even arbitrary postselected local filtering cannot expose hidden CHSH nonlocality or projective steering of the Bell-diagonal normal form. Active local coherent driving breaks the passive concurrence ceiling ($C = 0.2245$) by exploiting the two-particle decoherence-free subspace (DFS), while keeping $S_{\mathrm{CHSH}} < 2$.
+
+Once each mass holds $K \geq 4$ branches, the ceiling vanishes. An explicit two-scale $K=M^2$ superposition separates the timescales of coarse-sector dephasing and coarse-fine phase imprinting, converting the CQ dissipator into a projector onto mutually orthogonal, locally distinguishable, maximally entangled states. In the deep-smearing limit $d, L \ll R_0$, this yields $S_{\mathrm{CHSH}} = 2\sqrt{2} - 2(\sqrt{2}-1)/M$ for \emph{any} finite noise multiplier $\gamma_D > 0$, saturating Tsirelson's bound $2\sqrt{2}$ as $M \to \infty$, and already reaching $S_{\mathrm{CHSH}} = 1 + \sqrt{2} \approx 2.414214$ (plus a probability-$1/2$ heralded unit-fidelity Bell state) at $K=4$. Thus, observing a pure two-branch CHSH violation or $C > 0.1626$ rules out the entire continuous Markovian CQ class on its own, whereas observing a Bell violation in a multi-branch ($K \geq 4$) or continuous-variable setup still requires ruling out deep smearing ($d \lesssim 0.22\,R_0$ for $K=4$ double-doublets).
+
+%----------------------------------------------------------------------
+\section{Master Equation and Shared-Randomness Reduction}
+\label{sec:setup}
+%----------------------------------------------------------------------
+
+Consider two nonrelativistic masses interacting through a continuous, Markovian, completely positive CQ gravitational channel in the Newtonian limit, after tracing out the classical gravitational potential~\cite{TilloyDiosi2016,Oppenheim2023NatComm,Braccini2026}. In the static-branch (recoil-free) regime, the reduced two-particle state $\rho$ evolves as
+\begin{equation}
+\label{eq:master}
+\partial_t \rho = \frac{\ii}{\hbar}[\hat{H}_N, \rho] - \frac{1}{2\hbar} \iint \dd^3 x\,\dd^3 y\, D(\mathbf{x},\mathbf{y}) \bigl[\hat{\mu}(\mathbf{x}), [\hat{\mu}(\mathbf{y}), \rho]\bigr],
+\end{equation}
+where $\hat{\mu}(\mathbf{x}) = \hat{\mu}_1(\mathbf{x}) + \hat{\mu}_2(\mathbf{x})$ is the total smeared mass-density operator, obtained by convolving each bare density with a normalized kernel $g$ (for Gaussian smearing of width $R_0$, $g_{R_0}(\mathbf{x}) = (2\pi R_0^2)^{-3/2}\exp(-|\mathbf{x}|^2/2R_0^2)$, or any general positive, possibly anisotropic kernel), and
+\begin{equation}
+\label{eq:HN}
+\hat{H}_N = \frac{G}{2} \iint \dd^3 x\,\dd^3 y\, \frac{\hat{\mu}(\mathbf{x})\hat{\mu}(\mathbf{y})}{|\mathbf{x}-\mathbf{y}|}
+\end{equation}
+gives the attractive smeared Newtonian potential $-\hat{H}_N$ (so $-\frac{\ii}{\hbar}(-\hat{H}_N) = +\frac{\ii}{\hbar}\hat{H}_N$). In Eq.~\eqref{eq:master}, $D(\mathbf{x},\mathbf{y})$ is a real, symmetric, positive-semidefinite (PSD) kernel with units of $G$ (with $\hbar$ factored out explicitly so that Eq.~\eqref{eq:master} matches both Refs.~\cite{TrilloNavascues2025,Braccini2026}).
+
+For translation-invariant CQ theories with field-diffusion covariance $W(k)$ and decoherence kernel $\lambda(k)$ (and $\kappa = (4\pi G)^{-1}$), complete positivity enforces the DD trade-off $W(k)\lambda(k) \geq 1$~\cite{Oppenheim2023NatComm}. Applying AM-GM to the effective matter decoherence kernel gives~\cite{TilloyDiosi2017,Braccini2026}
+\begin{equation}
+\label{eq:dd_floor}
+D(k) = \lambda(k) + \frac{W(k)}{4\kappa^2 k^4} \geq \frac{1}{\kappa k^2} = \frac{4\pi G}{k^2} \equiv D_*(k).
+\end{equation}
+In position space, $D_*(\mathbf{x}-\mathbf{y}) = G/|\mathbf{x}-\mathbf{y}|$, which is the exact DP dissipator~\cite{Diosi1987,TrilloNavascues2025}. To treat stronger trade-offs, ultralocal models, and the factor-of-two notation occasionally written for Tilloy-Di\'osi dynamics~\cite{AngeliCarlesso2025}, we allow any (not necessarily translation-invariant) PSD kernel satisfying the operator inequality
+\begin{equation}
+\label{eq:gammaD}
+D(\mathbf{x},\mathbf{y}) \succeq \gamma_D D_*(\mathbf{x}-\mathbf{y}), \qquad \gamma_D > 0,
+\end{equation}
+where every continuous Markovian CQ gravity model obeying Eq.~\eqref{eq:dd_floor} satisfies $\gamma_D \geq 1$, even when augmented by arbitrary unmodeled (correlated or uncorrelated) environmental mass-density noise $D_{\mathrm{env}}(\mathbf{x},\mathbf{y}) \succeq 0$. As a concrete non-minimal example, the ultralocal CQ model with $W,\lambda \propto \delta^{(3)}(\mathbf{x}-\mathbf{y})$ has $D^{\mathrm{loc}}(k) = D_l + (4 D_l \kappa^2 k^4)^{-1} \geq D_*(k)$~\cite{Braccini2026}; for Gaussian smearing in the quadratic limit $r \ll R_0$, its curvature ratio relative to $D_*$ obeys
+\begin{equation}
+\gamma_D^{\mathrm{loc}} = \frac{\int_0^\infty k^4 e^{-R_0^2 k^2} D^{\mathrm{loc}}(k)\,\dd k}{\int_0^\infty k^4 e^{-R_0^2 k^2} D_*(k)\,\dd k} \geq \frac{\sqrt{I_0 I_4}}{I_*} = \sqrt{3},
+\end{equation}
+where $I_n = \int_0^\infty k^{4-n} e^{-k^2}\,\dd k$ and $I_* = \int_0^\infty k^2 e^{-k^2}\,\dd k = \sqrt{\pi}/4$, so $\gamma_D^{\mathrm{loc}} \geq \sqrt{3} \approx 1.732051$ is strictly finite for every $D_l > 0$.
+
+Now suppose particle $1$ is restricted to $K_1$ orthogonal static branch states $\{\ket{a}\}_{a=0}^{K_1-1}$ with smeared density profiles $\mu_1^{(a)}(\mathbf{x})$, and particle $2$ to $K_2$ orthogonal states $\{\ket{b}\}_{b=0}^{K_2-1}$ with profiles $\mu_2^{(b)}(\mathbf{x})$ (allowing arbitrary shapes, finite radii, overlapping or intertwined supports, and arbitrary masses $m_1, m_2$).
+
+\begin{theorem}[Finite-dimensional SR-LU reduction]
+\label{thm:srlu}
+Let $\rho_D(t)$ solve Eq.~\eqref{eq:master} for any kernel $D \succeq \gamma_D D_*$ from an initial state $\rho(0)$, and let $\rho_{\gamma_D}(t)$ solve Eq.~\eqref{eq:master} for $D = \gamma_D D_*$ from the same $\rho(0)$. Then there exists a local-unitary-mixture (shared-randomness local-unitary, SR-LU) channel $\Lambda_t$ such that
+\begin{align}
+\rho_D(t) &= \Lambda_t[\rho_{\gamma_D}(t)] \nonumber\\
+&= \int_{\mathbb{R}^{K_1+K_2}} \!\dd\bm{\xi}\, P_t(\bm{\xi})\, (U_1 \otimes U_2)\,\rho_{\gamma_D}(t)\,(U_1 \otimes U_2)^\dagger,
+\end{align}
+where $P_t$ is a normalized Gaussian probability density and $U_k = U_k(\bm{\xi})$ are diagonal local unitaries in the branch bases.
+\end{theorem}
+
+\begin{proof}
+Define $\Delta D = D - \gamma_D D_* \succeq 0$. Because both $\hat{H}_N$ and the dissipator are diagonal in the branch basis $\{\ket{a,b}\}$, the extra generator $\Delta\mathcal{L}$ commutes with the minimal generator $\mathcal{L}_{\gamma_D}$, so $\rho_D(t) = e^{t\Delta\mathcal{L}}[\rho_{\gamma_D}(t)]$. Index the $K_1+K_2$ branch profiles by $\nu_j(\mathbf{x})$ ($j=1,\dots,K_1+K_2$, listing $\mu_1^{(a)}$ then $\mu_2^{(b)}$) and form the finite real symmetric matrix $\Delta M_{jk} = \hbar^{-1}\iint \Delta D(\mathbf{x},\mathbf{y})\nu_j(\mathbf{x})\nu_k(\mathbf{y})\,\dd^3 x\,\dd^3 y$. By $\Delta D \succeq 0$, $\Delta M \succeq 0$ (passing to its support if degenerate). Draw $\bm{\xi} = (\bm{\xi}^{(1)}, \bm{\xi}^{(2)}) \sim \mathcal{N}(\mathbf{0}, t\,\Delta M)$ and set $U_1(\bm{\xi}) = \mathrm{diag}(e^{\ii\xi_a^{(1)}})$ and $U_2(\bm{\xi}) = \mathrm{diag}(e^{\ii\xi_b^{(2)}})$. Evaluating the Gaussian characteristic function on $\ket{a,b}\bra{a',b'}$ yields
+\begin{align}
+\mathbb{E}\bigl[e^{\ii(\xi_a^{(1)}+\xi_b^{(2)}-\xi_{a'}^{(1)}-\xi_{b'}^{(2)})}\bigr]
+= \exp\!\Bigl(-\frac{t}{2}\,\mathbf{v}^T \Delta M\,\mathbf{v}\Bigr),
+\end{align}
+where $\mathbf{v}$ corresponds to the density difference $(\mu_1^{(a)}+\mu_2^{(b)}) - (\mu_1^{(a')}+\mu_2^{(b')})$. This matches the action of $e^{t\Delta\mathcal{L}}$ on every matrix element identically.
+\end{proof}
+
+Because an SR-LU channel lies inside LOCC and is unital, Theorem~\ref{thm:srlu} immediately implies that for \emph{any} $K_1, K_2$ and \emph{any} $D \succeq \gamma_D D_*$, every convex, local-unitary-invariant entanglement measure, Bell inequality maximum, steering functional, or unitarily invariant norm of the correlation matrix $T$ is maximized on the minimal DP kernel $\gamma_D D_*$. Moreover, any quasi-convex functional obtained by taking a supremum over invertible local filters $F_1 \otimes F_2$ (such as the maximum filterable concurrence $C_{\mathrm{NF}}$ or Bell value $S_{\mathrm{NF}}$) is also non-increasing under $\Lambda_t$, because if $\rho = \sum_\alpha q_\alpha (U_{1,\alpha}\otimes U_{2,\alpha})\rho_0(U_{1,\alpha}\otimes U_{2,\alpha})^\dagger$, then each filtered branch $(F_1\otimes F_2)\rho(F_1\otimes F_2)^\dagger/p$ is a convex mixture of $(F_1 U_{1,\alpha}\otimes F_2 U_{2,\alpha})\rho_0(F_1 U_{1,\alpha}\otimes F_2 U_{2,\alpha})^\dagger/p_\alpha$ with weights $q_\alpha p_\alpha / p$.
+
+%----------------------------------------------------------------------
+\section{Universal Two-Branch ($K=2$) Ceilings}
+\label{sec:two_branch}
+%----------------------------------------------------------------------
+
+Set $K_1 = K_2 = 2$. By convexity, any separable initial state $\rho(0)$ reduces to a pure product state; absorbing relative phases by local $Z$-rotations commuting with Eq.~\eqref{eq:master}, we may take $\ket{\psi_0} = (\sqrt{w_1}\ket{0}+\sqrt{1-w_1}\ket{1})\otimes(\sqrt{w_2}\ket{0}+\sqrt{1-w_2}\ket{1})$ with $w_1, w_2 \in [0,1]$.
+
+\subsection{Local dephasing reduction and weight optimality}
+
+Write $\hat{\mu}(\mathbf{x}) = \mu_0(\mathbf{x}) + \frac{1}{2}\Delta\mu_1(\mathbf{x}) Z_1 + \frac{1}{2}\Delta\mu_2(\mathbf{x}) Z_2$, where $\Delta\mu_k = \mu_k^{(0)} - \mu_k^{(1)}$ and $Z_k = \ket{0}\bra{0} - \ket{1}\bra{1}$. Define the three Coulomb inner products
+\begin{equation}
+a_k = \frac{G}{\hbar}\!\iint \frac{\Delta\mu_k(\mathbf{x})\Delta\mu_k(\mathbf{y})}{|\mathbf{x}-\mathbf{y}|},\;
+b = \frac{G}{\hbar}\!\iint \frac{\Delta\mu_1(\mathbf{x})\Delta\mu_2(\mathbf{y})}{|\mathbf{x}-\mathbf{y}|}.
+\end{equation}
+Since $D_*(k) = 4\pi G/k^2 > 0$, Cauchy-Schwarz enforces $b^2 \leq a_1 a_2$. If $b = 0$, Eq.~\eqref{eq:master} generates no entangling phase and stays separable for all $t$. If $b < 0$, applying the local unitary $X_2$ swaps $\ket{0}\leftrightarrow\ket{1}$ on particle $2$ and sends $b \to -b > 0$ with $a_1, a_2$ unchanged. Single-qubit $Z_1$ and $Z_2$ terms in $\hat{H}_N$ commute with the full generator and drop out via local $Z$-rotations.
+
+For $b > 0$, introduce the dimensionless phase $s = b t / 2 \geq 0$ and asymmetry $\kappa = \sqrt{a_1 / a_2} > 0$. Because $b \leq \sqrt{a_1 a_2}$, we have $b\kappa = b\sqrt{a_1/a_2} \leq a_1$ and $b/\kappa = b\sqrt{a_2/a_1} \leq a_2$. The nonnegative excesses $\Delta a_1 = a_1 - b\kappa \geq 0$ and $\Delta a_2 = a_2 - b/\kappa \geq 0$ generate a commuting product local dephasing channel $\mathcal{E}_{\Delta a_1}^{\mathrm{deph}} \otimes \mathcal{E}_{\Delta a_2}^{\mathrm{deph}}$, which is itself an SR-LU channel ($\mathcal{E}_p^{\mathrm{deph}}(\rho) = \frac{1+p}{2}\rho + \frac{1-p}{2}Z\rho Z$). Dropping $\Delta a_1, \Delta a_2$ reduces every passive two-branch CQ state to the four-parameter saturated family $\rho_2(s, \gamma_D, \kappa, w_1, w_2)$ obeying the dimensionless Lindblad equation
+\begin{equation}
+\label{eq:lindblad_2q}
+\frac{\dd\rho}{\dd s} = -\ii\bigl[H_0, \rho\bigr] - \gamma_D\bigl[L_\kappa, [L_\kappa, \rho]\bigr],
+\end{equation}
+with $H_0 = -\frac{1}{2} Z_1 Z_2$ and $L_\kappa = \frac{1}{2}(\sqrt{\kappa}\,Z_1 + \kappa^{-1/2} Z_2)$. Notice that for general $(a_1, a_2, b)$, the short-time partial-transpose threshold gives $4\Gamma_1\Gamma_2 - \Gamma_e^2 < \dot{\phi}_e^2$ (with $\Gamma_k = \gamma_D a_k / 2$, $\Gamma_e = \gamma_D b$, $\dot{\phi}_e = b$), which is algebraically equivalent to
+\begin{equation}
+\label{eq:ent_thresh}
+\frac{b^2}{a_1 a_2} > \frac{\gamma_D^2}{1 + \gamma_D^2},
+\end{equation}
+recovering Refs.~\cite{TrilloNavascues2025,AngeliCarlesso2025,Fabiano2026,Braccini2026} at $\gamma_D = 1$ ($|b|/\sqrt{a_1 a_2} > 1/\sqrt{2}$).
+
+For Wootters concurrence $C$~\cite{Wootters1998}, write $\rho_2(w_1, w_2) = (F_1 \otimes F_2)\rho_2(\frac{1}{2},\frac{1}{2})(F_1 \otimes F_2)^\dagger$ with $F_k = \mathrm{diag}(\sqrt{2w_k}, \sqrt{2(1-w_k)})$, which commutes with Eq.~\eqref{eq:lindblad_2q} and leaves the trace equal to $1$. By the Verstraete-Dehaene-De Moor filtering identity~\cite{Verstraete2001}, $C(\rho_2(w_1, w_2)) = |\det F_1||\det F_2|\,C(\rho_2(\frac{1}{2},\frac{1}{2}))$, so
+\begin{align}
+\label{eq:verstraete_w}
+&C\bigl(\rho_2(s,\gamma_D,\kappa,w_1,w_2)\bigr) \nonumber\\
+&\quad = 4\sqrt{w_1(1-w_1)w_2(1-w_2)}\,C\bigl(\rho_2(s,\gamma_D,\kappa,\tfrac{1}{2},\tfrac{1}{2})\bigr),
+\end{align}
+proving analytically that $w_1 = w_2 = 1/2$ uniquely maximizes concurrence for all $(s, \gamma_D, \kappa)$.
+
+\subsection{Concurrence, negativity, and spin witnesses}
+
+At the symmetric point $\kappa = 1$, $w_1 = w_2 = 1/2$, Eq.~\eqref{eq:lindblad_2q} yields $\rho_{\mathrm{quad}}(s, \gamma_D)$ with diagonal entries $1/4$, $\rho_{00,01} = \rho_{00,10} = \rho_{01,11}^* = \rho_{10,11}^* = \frac{1}{4} e^{-\gamma_D s + \ii s}$, $\rho_{00,11} = \frac{1}{4} e^{-4\gamma_D s}$, and an exact decoherence-free coherence $\rho_{01,10} = 1/4$. Its exact Bloch vectors are $\mathbf{a} = \mathbf{b} = (e^{-\gamma_D s}\cos s, 0, 0)$, and its $3\times 3$ correlation matrix $T_{ij} = \Tr[\rho_{\mathrm{quad}}(\sigma_i \otimes \sigma_j)]$ is block-diagonal:
+\begin{equation}
+\label{eq:T_sym}
+T = \begin{pmatrix} T_{xx} & 0 & 0 \\ 0 & T_{yy} & T_{yz} \\ 0 & T_{yz} & 0 \end{pmatrix},
+\end{equation}
+with $T_{xx} = \frac{1}{2}(1 + e^{-4\gamma_D s})$, $T_{yy} = \frac{1}{2}(1 - e^{-4\gamma_D s})$, and $T_{yz} = -e^{-\gamma_D s}\sin s$.
+
+Setting $c = \frac{1}{2}T_{yy} = \frac{1}{4}(1 - e^{-4\gamma_D s})$ and $y = |T_{yz}| = e^{-\gamma_D s}|\sin s|$, the smallest eigenvalue of the partial transpose $\rho_{\mathrm{quad}}^{T_B}$~\cite{Peres1996,VidalWerner2002} is $\lambda_-^{\mathrm{pt}} = \frac{1}{2}(c - \sqrt{c^2 + y^2})$ (matching the $\Gamma_e = 2\Gamma_l$ limit of Eq.~(B2) in Ref.~\cite{Braccini2026}), and the exact concurrence equals $C(s,\gamma_D) = 2\mathcal{N}(s,\gamma_D) = \sqrt{c^2 + y^2} - c$.
+
+Table~\ref{tab:sym_ceilings} lists the global maxima $C_{\max}(\gamma_D)$, $\mathcal{N}_{\max}(\gamma_D)$, $E_{N,\max} = \log_2(1 + C_{\max})$, $S_{\mathrm{CHSH},\max}$, $F_{3,\max}$, and their SLOCC-filtered counterparts across $\gamma_D$ (see also Fig.~\ref{fig:ceilings}). At the CQ gravity floor $\gamma_D = 1$,
+\begin{align}
+\label{eq:Cmax1}
+C_{\max}(1) &= 0.162579, \qquad \mathcal{N}_{\max}(1) = 0.081290, \nonumber\\
+E_{N,\max}(1) &= 0.217329,
+\end{align}
+attained at $s_* = 0.747462$ (for $\gamma_D = 2$, $C_{\max}(2) = 0.057516$ at $s_* = 0.443280$). Dense scans over $\kappa \in [10^{-5}, 1]$ (with $\kappa \leftrightarrow \kappa^{-1}$ symmetry) and $s \in [10^{-5}, 2.5]$, plus $2\times 10^4$ randomized three-dimensional two-branch configurations with unequal masses $m_1, m_2 \in [0.1, 10]$ and weights $w_1, w_2 \in [0.02, 0.98]$, confirm that $\kappa = 1$ achieves the global maximum of both $C$ and $\mathcal{N}$ (no asymmetric configuration exceeds Eq.~\eqref{eq:Cmax1}; the symmetric configuration is reached arbitrarily closely in the exact 3D Gaussian-smeared DP model, matching $C_{\max}(1)$ to $1.2\times 10^{-7}$ at $d = \Delta x = 10^{-3} R_0$).
+
+\begin{table}[t]
+\caption{Global passive two-branch ceilings for $\rho_{\mathrm{quad}}(s, \gamma_D)$ across the decoherence-to-phase ratio $\gamma_D$. Values for $S_{\mathrm{CHSH}}$ and $F_3$ above threshold are attained in the separable limit $s \to 0^+$ (for all $s > 0$, they are strictly smaller). Continuous Markovian CQ gravity obeys $\gamma_D \geq 1$.}
+\label{tab:sym_ceilings}
+\begin{ruledtabular}
+\begin{tabular}{cccccc}
+$\gamma_D$ & $C_{\max}$ & $s_*$ & $S_{\mathrm{CHSH},\max}$ & $F_{3,\max}$ & $C_{\mathrm{NF},\max}$ \\
+\colrule
+$0.0$ (QG) & $1.000000$ & $\pi/2$ & $2\sqrt{2}$ & $\sqrt{3}$ & $1.000000$ \\
+$0.25$ & $0.538467$ & $1.252$ & $2.2068$ & $1.2274$ & $0.599966$ \\
+$0.40$ & $0.403314$ & $1.123$ & $2.0148$ & $1.0848$ & $0.453741$ \\
+$0.50$ & $0.338680$ & $1.046$ & $2.0000$ & $1.0173$ & $0.382179$ \\
+$1.00$ (DP) & $0.162579$ & $0.747$ & $2.0000$ & $1.0000$ & $0.184798$ \\
+$1.50$ & $0.091582$ & $0.561$ & $2.0000$ & $1.0000$ & $0.104420$ \\
+$2.00$ & $0.057516$ & $0.443$ & $2.0000$ & $1.0000$ & $0.065675$ \\
+$3.00$ & $0.028079$ & $0.308$ & $2.0000$ & $1.0000$ & $0.032101$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig1_two_branch_ceilings.pdf}
+\caption{(a) Maximal passive concurrence $C_{\max}$ and SLOCC-filtered normal-form concurrence $C_{\mathrm{NF},\max}$ for two-branch states as functions of $\gamma_D$. (b) Normalized Bell-CHSH ($S_{\mathrm{CHSH},\max}/2$), three-setting CJWR steering ($F_{3,\max}$), and their SLOCC-filtered counterparts, together with the exact projective hidden-steering threshold $\gamma_D^{\mathrm{hSteer}} = 0.9299$. The shaded region $\gamma_D \geq 1$ spans all continuous Markovian CQ gravity theories.}
+\label{fig:ceilings}
+\end{figure*}
+
+From Eq.~\eqref{eq:T_sym}, standard GME spin witnesses inherit exact algebraic ceilings at $\gamma_D = 1$:
+\begin{itemize}
+\item Every axis-aligned two-term witness stays at or below the separable bound $1$: $|T_{xx}| + |T_{yy}| = 1$ identically; $|T_{yz}| + |T_{zy}| = 2 e^{-s}|\sin s| \leq \sqrt{2} e^{-\pi/4} \approx 0.644794$; and $|T_{xx}| + |T_{yz}| \leq 1$ strictly for all $s > 0$, because $1 - T_{xx} - |T_{yz}| = \frac{1}{2}e^{-s}(e^s - e^{-3s} - 2|\sin s|) > 0$ via $e^s - e^{-3s} > 2\sinh s \geq 2s \geq 2|\sin s|$.
+\item The singular values of $T$ are $\sigma_x = T_{xx}$ and $\sigma_\pm = \frac{1}{2}(\sqrt{T_{yy}^2 + 4 T_{yz}^2} \pm T_{yy})$. Since $T_{xx} + T_{yy} = 1$, the optimal rotated two-term Pauli correlation (Ky Fan 2-norm) equals $\sigma_x + \sigma_+ = 1 + C(s, 1) \leq 1.162579$ identically, and the computable cross-norm/realignment (CCNR) correlation trace norm equals $\|T\|_1 = \sigma_x + \sigma_+ + \sigma_- = 1 + 2 C(s, 1) \leq 1.325159$ identically.
+\item For the three-term witness $W_{\mathrm{CPK}}^\pm = \frac{1}{4}(I - X\otimes X \pm Y\otimes Z \pm Z\otimes Y)$~\cite{Chevalier2020}, the unmatched sign $W_{\mathrm{CPK}}^-$ stays strictly positive for all $s > 0$ (explaining the non-detection reported in Ref.~\cite{TrilloNavascues2025} when collinear smearing flips the sign of $\dot{\phi}_e$), whereas the sign-matched witness achieves $T_{xx} + 2|T_{yz}| \leq 1.170225$ at $s = 0.6982$ ($W_{\mathrm{CPK}}^+ \geq -0.042556$, compared to $-0.5$ in unitary quantum gravity).
+\item The one-way coherent information $I_c = S(\rho_B) - S(\rho_{AB})$ remains strictly negative for all $s > 0$ (below $-6.86\times 10^{-4}$ bits on $s \geq 10^{-4}$, approaching $0$ only as $s \to 0^+$), so the state cannot be distilled by direct hashing.
+\end{itemize}
+
+\subsection{Analytic absence of CHSH violation and three-setting steering}
+
+By the Horodecki theorem~\cite{Horodecki1995}, the maximum CHSH~\cite{CHSH1969} value of a two-qubit state is $S_{\mathrm{CHSH}}(\rho) = 2\sqrt{u_1 + u_2}$, where $u_1 \geq u_2 \geq u_3 \geq 0$ are the eigenvalues of $T^T T$. The orthogonal three-setting Cavalcanti-Jones-Wiseman-Reid (CJWR) linear steering parameter is $F_3(\rho) = \sqrt{u_1 + u_2 + u_3} = \|T\|_F$~\cite{Cavalcanti2009}, with LHS bound $F_3 \leq 1$. Because $S_{\mathrm{CHSH}} \leq 2 F_3$, proving $F_3 \leq 1$ rules out both simultaneously.
+
+\begin{theorem}[No CHSH violation or three-setting steering for $K=2$]
+\label{thm:f3_chsh}
+For every continuous Markovian CQ gravity model obeying Eq.~\eqref{eq:gammaD} with $\gamma_D \geq 1$, every separable two-branch initial state, arbitrary smearing kernel, arbitrary 3D geometry, arbitrary masses $m_1, m_2$, and every $t \geq 0$,
+\begin{equation}
+F_3\bigl(\rho_D(t)\bigr) \leq 1, \qquad S_{\mathrm{CHSH}}\bigl(\rho_D(t)\bigr) \leq 2.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:srlu}, convexity of $\|T\|_F$, and shrinkage of all singular values under local dephasing ($T \mapsto D_1 T D_2$ with $D_k = \mathrm{diag}(p_k, p_k, 1)$, $0 \leq p_k \leq 1$), it suffices to bound $\rho_2(s, \gamma_D, \kappa, w_1, w_2)$. Writing $r_k^2 = 4 w_k(1 - w_k) \in [0, 1]$, $z_k = 2w_k - 1$ ($z_k^2 = 1 - r_k^2$), $x = \kappa$, $y = \kappa^{-1}$, and $\alpha_\pm = (\sqrt{\kappa} \pm \kappa^{-1/2})^2 = x + y \pm 2$, the nonzero entries of $T$ are $T_{zz} = z_1 z_2$, $T_{xx} = \frac{1}{2}r_1 r_2(e^{-\gamma_D s\alpha_-} + e^{-\gamma_D s\alpha_+})$, $T_{yy} = \frac{1}{2}r_1 r_2(e^{-\gamma_D s\alpha_-} - e^{-\gamma_D s\alpha_+})$, $T_{xz} = r_1 z_2 e^{-\gamma_D s x}\cos s$, $T_{zx} = z_1 r_2 e^{-\gamma_D s y}\cos s$, $T_{yz} = -r_1 e^{-\gamma_D s x}\sin s$, and $T_{zy} = -r_2 e^{-\gamma_D s y}\sin s$. Summing squares gives the exact bilinear identity
+\begin{align}
+\label{eq:f3_bilinear}
+1 - F_3^2 &= r_1^2\bigl(1 - e^{-2\gamma_D s x}\bigr) + r_2^2\bigl(1 - e^{-2\gamma_D s y}\bigr) \nonumber\\
+&\quad - r_1^2 r_2^2\Bigl[1 + \tfrac{1}{2}\bigl(e^{-2\gamma_D s\alpha_-} + e^{-2\gamma_D s\alpha_+}\bigr) \nonumber\\
+&\qquad\qquad - \bigl(e^{-2\gamma_D s x} + e^{-2\gamma_D s y}\bigr)\cos^2 s\Bigr].
+\end{align}
+A bilinear function on the unit square $[0,1]^2$ attains its minimum at a corner $(r_1^2, r_2^2) \in \{0,1\}^2$. The values at $(0,0)$, $(1,0)$, and $(0,1)$ are $0$, $1 - e^{-2\gamma_D s x} \geq 0$, and $1 - e^{-2\gamma_D s y} \geq 0$. At $(1,1)$ ($w_1 = w_2 = 1/2$),
+\begin{align}
+\label{eq:f3_corner}
+1 - F_3^2 &= 1 - \tfrac{1}{2}\bigl(e^{-2\gamma_D s\alpha_-} + e^{-2\gamma_D s\alpha_+}\bigr) \nonumber\\
+&\quad - \bigl(e^{-2\gamma_D s x} + e^{-2\gamma_D s y}\bigr)\sin^2 s.
+\end{align}
+Every exponential decreases with $\gamma_D$, so it suffices to evaluate Eq.~\eqref{eq:f3_corner} at $\gamma_D = 1$. At $\kappa = 1$ ($\alpha_- = 0, \alpha_+ = 4$), $1 - F_3^2 = \frac{1}{2}e^{-2s}(e^{2s} - e^{-6s} - 4\sin^2 s)$: for $0 \leq s \leq 1$, $e^{2s} - e^{-6s} \geq (1 + 2s + 2s^2) - 1 = 2s + 2s^2 \geq 4s^2 \geq 4\sin^2 s$; for $s > 1$, $e^{2s} - e^{-6s} > e^2 - 1 > 6 > 4\sin^2 s$. The elementary proof that Eq.~\eqref{eq:f3_corner} remains strictly positive for all $\kappa \in (0, 1]$ and $s > 0$ at $\gamma_D = 1$ is given in Appendix~\ref{app:f3_proof}.
+\end{proof}
+
+For completeness, on the symmetric branch $\kappa = 1$, $S_{\mathrm{CHSH}} > 2$ requires $\gamma_D < \gamma_D^{\mathrm{CHSH}} = 0.41405111$ (close to, but distinct from, $\sqrt{2} - 1 = 0.41421356$), and $F_3 > 1$ requires $\gamma_D < \gamma_D^{\mathrm{CJWR}} = 0.53038055$.
+
+\subsection{Exact SLOCC normal form, hidden nonlocality, and projective LHS models}
+
+Can postselected local filtering $\rho \mapsto (F_1 \otimes F_2)\rho(F_1 \otimes F_2)^\dagger / p$ (SLOCC) expose hidden CHSH nonlocality or hidden EPR steering~\cite{VerstraeteWolf2002}? Because $\rho_{\mathrm{quad}}$ has a block-diagonal $4\times 4$ R-matrix $R_{\mu\nu} = \Tr[\rho_{\mathrm{quad}}(\sigma_\mu\otimes\sigma_\nu)] = B_{0x} \oplus B_{yz}$, its Verstraete-Dehaene-De Moor Bell-diagonal normal form $\rho_{\mathrm{NF}} = \frac{1}{4}(I + \sum_i \tau_i \sigma_i\otimes\sigma_i)$ (with $t_i = |\tau_i|$) admits an exact closed-form solution for all $s > 0$ and $\gamma_D > 0$ (derived in Appendix~\ref{app:slocc}). Setting $a = e^{-\gamma_D s}\cos s$, $b = \frac{1}{2}(1 + e^{-4\gamma_D s})$, $c = 1 - b$, $y = e^{-\gamma_D s}\sin s$, $D_0 = \sqrt{(1+b)^2 - 4a^2}$, and $D_y = \sqrt{c^2 + 4y^2}$:
+\begin{equation}
+\label{eq:nf_closed}
+t_x = \frac{D_0 - c}{D_0 + c}, \qquad t_y = \frac{D_y + c}{D_0 + c}, \qquad t_z = \frac{D_y - c}{D_0 + c},
+\end{equation}
+with exact filtered concurrence $C_{\mathrm{NF}} = \frac{1}{2}(t_x + t_y + t_z - 1) = t_z$. Taking $s \to 0^+$ yields the finite nontrivial limit
+\begin{align}
+t_x(0^+) &= \frac{\sqrt{3\gamma_D^2+1}-\gamma_D}{\sqrt{3\gamma_D^2+1}+\gamma_D}, \nonumber\\
+t_{y,z}(0^+) &= \frac{\sqrt{\gamma_D^2+1}\pm\gamma_D}{\sqrt{3\gamma_D^2+1}+\gamma_D}.
+\end{align}
+At $\gamma_D = 1$, this simplifies to $t_y(0^+) = (\sqrt{2}+1)/3$, $t_x(0^+) = 1/3$, and $t_z(0^+) = (\sqrt{2}-1)/3 \approx 0.138071$, with exact $F_{3,\mathrm{NF}}(0^+) = \sqrt{7}/3 \approx 0.881917$ and $S_{\mathrm{NF}}(0^+) = \frac{2}{3}\sqrt{4+2\sqrt{2}} \approx 1.742084$. Across all $s > 0$ at $\gamma_D = 1$, $C_{\mathrm{NF}}$ peaks at $0.184798$ ($s = 0.5292$, only $13.7\%$ above $0.162579$), $S_{\mathrm{NF}} \leq 1.742084 < 2$, and $F_{3,\mathrm{NF}} \leq 0.883625 < 1$. By Verstraete and Wolf~\cite{VerstraeteWolf2002}, hidden CHSH nonlocality appears on $\rho_{\mathrm{quad}}$ if and only if $S_{\mathrm{NF}} > 2$, which occurs only for $\gamma_D < \gamma_D^{\mathrm{hCHSH}} = 0.518549$ (and $F_{3,\mathrm{NF}} > 1$ only for $\gamma_D < \gamma_D^{\mathrm{hCJWR}} = 0.641682$). Thus $\gamma_D \in (0.414051, 0.518549)$ hosts hidden CHSH nonlocality, while the entire CQ gravity region $\gamma_D \geq 1$ exhibits none (since $\rho_{\mathrm{NF}}$ is invariant under unequal weights $w_1, w_2$, and Sinkhorn checks confirm $C_{\mathrm{NF}} \leq 0.1848$ and $S_{\mathrm{NF}} < 2$ for all $\kappa \in [0.05, 1]$ as well).
+
+Beyond two and three settings, symmetric Platonic Saunders steering inequalities~\cite{Saunders2010} give $F_6 \leq 0.8190 < 1$ (icosahedron) and $F_{10} \leq 0.8436 < 1$ (dodecahedron) on $\rho_{\mathrm{quad}}(s, 1)$. Stronger still, for any Bell-diagonal $T$-state with singular values $(t_1, t_2, t_3)$, Nguyen and Vu~\cite{NguyenVu2016} (proving the conjecture of Jevtic \emph{et al.}~\cite{Jevtic2015}) showed that an LHS model exists for \emph{all} projective measurements if and only if $R_{\mathrm{NV}} = 2\pi N_T |\det T| \geq 1$, where $N_T^{-1} = \int_{S^2} (\hat{\mathbf{n}}^T T^{-2}\hat{\mathbf{n}})^{-2}\,\dd S(\hat{\mathbf{n}})$. Substituting $\hat{\mathbf{n}} = T\hat{\mathbf{k}}/\|T\hat{\mathbf{k}}\|$ (Jacobian $\dd S(\hat{\mathbf{n}}) = |\det T|\,\|T\hat{\mathbf{k}}\|^{-3}\,\dd S(\hat{\mathbf{k}})$) eliminates all coordinate singularities and yields
+\begin{equation}
+\label{eq:rnv_smooth}
+R_{\mathrm{NV}}(T) = \frac{2\pi}{\int_{S^2} \|T\hat{\mathbf{k}}\|\,\dd S(\hat{\mathbf{k}})}.
+\end{equation}
+Evaluating Eq.~\eqref{eq:rnv_smooth} on Eq.~\eqref{eq:nf_closed} gives $\min_{s>0} R_{\mathrm{NV}}(\rho_{\mathrm{NF}}) = 1.020753 > 1$ at $\gamma_D = 1$ ($s = 0.4341$), with critical threshold $\gamma_D^{\mathrm{hSteer}} = 0.929906 < 1$. The entire SLOCC normal form $\rho_{\mathrm{NF}}$ is therefore strictly EPR-unsteerable (and hence Bell-local) for all projective measurements at $\gamma_D \geq 1$.
+
+For the unfiltered states $\rho_2(s, 1, \kappa, w_1, w_2)$, applying Bob's invertible map $I \otimes \rho_B^{-1/2}$ preserves $A \to B$ unsteerability~\cite{Bowles2016} and eliminates $w_2$, producing canonical form $\rho_c = \frac{1}{4}(I + \mathbf{a}\cdot\bm{\sigma}\otimes I + \sum_i t_i \sigma_i\otimes\sigma_i)$. By hyperplane-separation duality for the compact convex steered-state zonoid of a centrally symmetric hidden-state density $u(\hat{\mathbf{n}})$ on $S^2$, $\rho_c$ is $A \to B$ unsteerable for all projective measurements whenever
+\begin{equation}
+\label{eq:lhs_support}
+\sup_{c \geq 0,\,\|\hat{\mathbf{w}}\|=1} \frac{\|c\,\mathbf{a} + T\hat{\mathbf{w}}\|}{\int_{S^2} u(\hat{\mathbf{n}})\,|c + \hat{\mathbf{w}}\cdot\hat{\mathbf{n}}|\,\dd S(\hat{\mathbf{n}})} \leq 1.
+\end{equation}
+Choosing the transformed Jevtic density $u_M(\hat{\mathbf{n}})\,\dd S(\hat{\mathbf{n}}) \propto \|M\hat{\mathbf{k}}\|\,\dd S(\hat{\mathbf{k}})$ with $M$ tuned along the $\mathbf{a}$-axis and evaluating Eq.~\eqref{eq:lhs_support} on a $64\times 64$ Gauss-Legendre quadrature over 300 directions $\hat{\mathbf{w}}$, we certify ratios strictly below $1$ across all sampled $s \in [0.002, 2.0]$, $\kappa \in [0.2, 5.0]$, and $w_1 \in [0.05, 0.5]$ at $\gamma_D = 1$. We emphasize that Eq.~\eqref{eq:lhs_support} is a high-precision numerical certificate for projective measurements, complementing the analytic theorems above; whether general positive operator-valued measures (POVMs) can steer $\rho_{\mathrm{quad}}$ remains open.
+
+\subsection{Active local unitary control}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig2_dynamics_and_separation.pdf}
+\caption{(a) Two-branch concurrence versus dimensionless phase $s = bt/2$ at $\gamma_D = 1$: passive evolution (solid, peak $0.1626$), SLOCC-filtered normal form (dashed, peak $0.1848$), and continuous single-qubit driving $H_{\mathrm{ctrl}} = 0.5 X_1$ (dash-dotted, peak $0.2155$), compared to unitary quantum gravity (dotted). (b) Peak passive concurrence $C_{\max}(d/R_0)$ under Gaussian smearing at $\gamma_D = 1$ for collinear and transversal configurations, compared with the canonical BMV ($\tau = 2.5$ s) unitary QG prediction $C = 0.1563$.}
+\label{fig:dynamics}
+\end{figure*}
+
+Equation~\eqref{eq:Cmax1} assumes static branches with no coherent tunneling between $\ket{0}$ and $\ket{1}$ during the interaction. Adding a local coherent drive $H_{\mathrm{ctrl}} = \mathbf{h}_1\cdot\bm{\sigma}_1 + \mathbf{h}_2\cdot\bm{\sigma}_2$ to Eq.~\eqref{eq:lindblad_2q} cannot create entanglement by itself, yet it does not commute with $Z_1, Z_2$ and can rotate population into the decoherence-free subspace $\mathrm{span}\{\ket{01},\ket{10}\}$. As shown in Fig.~\ref{fig:dynamics}(a), even a single-qubit drive $H_{\mathrm{ctrl}} = 0.5 X_1$ acting on $\ket{++}$ at $\gamma_D = 1, \kappa = 1$ raises the peak concurrence to $C = 0.2155$ at $s = 1.555$ ($32.6\%$ above $0.1626$), and optimizing a general constant two-qubit drive reaches $C = 0.2245$ ($38.1\%$ above $0.1626$, at $s = 2.083$). Nevertheless, both states and every actively driven $K=2$ state found across constant-drive and multi-pulse optimizations remain below the CHSH bound ($S_{\mathrm{CHSH}} = 1.6013$ and $1.5188$, respectively) and below the projective LHS threshold in Eq.~\eqref{eq:lhs_support} (ratios $0.9852$ and $0.9834$). Note also that non-commuting $H_{\mathrm{ctrl}}$ breaks the strict commutation used in Theorem~\ref{thm:srlu}, so the passive ceiling~\eqref{eq:Cmax1} applies strictly to static-branch interferometers without mid-flight path mixing.
+
+%----------------------------------------------------------------------
+\section{Multi-Branch Qudits: Bell Nonlocality and Tsirelson's Bound}
+\label{sec:kbranch}
+%----------------------------------------------------------------------
+
+The sharp ceilings of Sec.~\ref{sec:two_branch} are specific to $K = 2$. Consider two particles each prepared in a uniform $K$-branch superposition along one axis, with branch positions $x_a$ and $y_b$ ($a, b = 0, \dots, K-1$) separated by $d$ (collinearly or transversally). When the total span $L$ and separation $d$ satisfy $d, L \ll R_0$, any smooth, isotropic, translation-invariant CQ noise kernel $D(\mathbf{x}-\mathbf{y})$ (convolved with $g$) expands quadratically as $D_g(0) - D_g(r) = \frac{1}{2}\alpha_D r^2 + O(r^4)$, while the smeared Coulomb integral expands as $W(0) - W(r) = \frac{1}{2}\alpha_* r^2 + O(r^4)$ (for Gaussian smearing, $W(r) = \mathrm{erf}(r/2R_0)/r$ and $\alpha_* = (6\sqrt{\pi} R_0^3)^{-1}$). Define the effective curvature ratio $\gamma_D = \alpha_D / \alpha_* \geq 1$ (including $\gamma_D = 1$ for DP and $\gamma_D \geq \sqrt{3}$ for ultralocal CQ gravity). Up to local diagonal phases, setting $u = G m^2 \alpha_* t / \hbar$ gives the exact quadratic-limit state
+\begin{align}
+\label{eq:k_quad}
+\rho_{(a,b),(a',b')}(u) &= \frac{1}{K^2} \exp\!\Bigl[-\frac{\gamma_D u}{2}\bigl(\Delta x_1 + \Delta x_2\bigr)^2 \nonumber\\
+&\qquad\qquad + \ii u\bigl(x_a y_b - x_{a'} y_{b'}\bigr)\Bigr],
+\end{align}
+with $\Delta x_1 = x_a - x_{a'}$ and $\Delta x_2 = y_b - y_{b'}$.
+
+\begin{theorem}[Two-scale Tsirelson-bound nonlocality for $K = M^2$]
+\label{thm:tsirelson}
+Fix any integer $M \geq 2$, any finite noise ratio $\gamma_D > 0$, and let $K = M^2$. Arrange each mass in the two-scale lattice $x_{s,r} = s + \varepsilon r$ indexed by $s, r \in \{0, \dots, M-1\}$ with $0 < \varepsilon \ll 1$, and set $u = 2\pi / (M\varepsilon)$. As $\varepsilon \to 0$, up to local diagonal unitaries, Eq.~\eqref{eq:k_quad} converges in trace norm to
+\begin{equation}
+\label{eq:rho_tsirelson}
+\rho_{M} = \bigoplus_{S=0}^{2M-2} \frac{d_S}{M^2}\,\ket{\Psi_S}\bra{\Psi_S},
+\end{equation}
+where $d_S = \min(S+1, 2M-1-S)$, and
+\begin{equation}
+\ket{\Psi_S} = \frac{1}{\sqrt{d_S}} \sum_{\substack{0 \leq s_1, s_2 < M \\ s_1 + s_2 = S}} \ket{s_1, \widetilde{s_2}}_A \otimes \ket{s_2, \widetilde{s_1}}_B,
+\end{equation}
+with $\ket{s, \widetilde{k}} = \frac{1}{\sqrt{M}}\sum_{r=0}^{M-1} e^{2\pi\ii k r / M}\ket{s, r}$ forming an orthonormal basis of $\mathbb{C}^{M^2}$. Consequently, in the limit $\varepsilon \to 0$:
+\begin{enumerate}
+\item There exist explicit local dichotomic observables ($A_i^2 = B_j^2 = I$) achieving
+\begin{equation}
+\label{eq:S_tsirelson}
+S_{\mathrm{CHSH}}(\rho_M) = 2\sqrt{2} - \frac{2(\sqrt{2}-1)}{M} \xrightarrow{M\to\infty} 2\sqrt{2}.
+\end{equation}
+\item A local projective measurement heralds a unit-fidelity maximally entangled state of Schmidt rank $d_S$ with probability $d_S / M^2$ (total entangled heralding probability $1 - 2/M^2$).
+\item The exact logarithmic negativity is
+\begin{equation}
+\label{eq:EN_tsirelson}
+E_N(\rho_M) = \log_2\!\left(\frac{2M^2 + 1}{3M}\right).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Substitute $x_{s_1, r_1} = s_1 + \varepsilon r_1$ and $u = 2\pi/(M\varepsilon)$ into Eq.~\eqref{eq:k_quad}. Whenever $s_1 + s_2 \neq s_1' + s_2'$, the decay factor is $\exp[-\pi\gamma_D(\Delta(s_1+s_2) + O(\varepsilon))^2/(M\varepsilon)] \to 0$. Inside each fixed-sum sector $S = s_1 + s_2 = s_1' + s_2'$, the decay factor is $\exp[-\pi\gamma_D\varepsilon(\Delta(r_1+r_2))^2/M] \to 1$. Meanwhile, the interaction phase expands as
+\begin{equation}
+u x_{s_1,r_1} x_{s_2,r_2} = u s_1 s_2 + \frac{2\pi}{M}(s_1 r_2 + s_2 r_1) + O(\varepsilon).
+\end{equation}
+Using $s_1 s_2 = \frac{1}{2}(S^2 - s_1^2 - s_2^2)$, the terms $-\frac{1}{2}u s_k^2$ are removed by local diagonal unitaries $\exp(+\frac{\ii}{2}u s_k^2)$ on each particle, while $\frac{1}{2}u S^2$ is a global sector phase that cancels in $\ket{\Psi_S}\bra{\Psi_S}$. Summing over $r_1, r_2$ maps the fine registers to $\ket{\widetilde{s_2}}_A \otimes \ket{\widetilde{s_1}}_B$, yielding Eq.~\eqref{eq:rho_tsirelson}. Because the $M^2$ pairs $(s_1, s_2)$ are distinct, all states $\ket{s_1, \widetilde{s_2}}_A$ are mutually orthogonal on Alice and all $\ket{s_2, \widetilde{s_1}}_B$ are mutually orthogonal on Bob; hence the sectors $S$ occupy mutually orthogonal local subspaces. Inside each sector $S$, group the $d_S$ pairs into $\lfloor d_S/2 \rfloor$ Bell pairs (assigning standard CHSH observables $Z, X$ and $(Z\pm X)/\sqrt{2}$, yielding $2\sqrt{2}$ per pair) plus one trivial $+1$ projector when $d_S$ is odd (yielding $2$). Exactly $M$ sectors ($S$ even) have odd $d_S$, carrying total probability $M/M^2 = 1/M$; the remaining $1 - 1/M$ carries $2\sqrt{2}$, giving Eq.~\eqref{eq:S_tsirelson}. Finally, each pure state $\ket{\Psi_S}$ contributes $(d_S/M^2) \cdot d_S$ to $\|\rho_M^{T_B}\|_1$, and $\sum_{S=0}^{2M-2} d_S^2 = M(2M^2+1)/3$, giving Eq.~\eqref{eq:EN_tsirelson}.
+\end{proof}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig3_kbranch_bell.pdf}
+\caption{(a) Peak logarithmic negativity $E_N$ versus branch number $K$ at $\gamma_D = 1$ in the quadratic regime ($L \ll R_0$, matching $\frac{1}{2}\log_2 K - 0.37$) versus the wide-spacing regime ($\Delta y \gg R_0$, peaking at $K=3$). (b) Verified CHSH values for uniform lattices ($\gamma_D = 1$ and $\gamma_D = 2$) and the exact two-scale $K=M^2$ construction of Theorem~\ref{thm:tsirelson} (valid for every finite $\gamma_D > 0$), approaching Tsirelson's bound $2\sqrt{2}$.}
+\label{fig:kbranch}
+\end{figure*}
+
+For $M = 2$ ($K = 4$, a symmetric double-doublet $x \in \{-1-\varepsilon, -1+\varepsilon, 1-\varepsilon, 1+\varepsilon\}$ at $u = \pi/(4\varepsilon)$), Theorem~\ref{thm:tsirelson} gives $S_{\mathrm{CHSH}} = 1 + \sqrt{2} \approx 2.414214$ and $E_N = \log_2(3/2) \approx 0.584963$ for \emph{every} finite $\gamma_D > 0$: numerical evaluation with the exact closed-form observables yields $S_{\mathrm{CHSH}} = 2.4138$ at $\gamma_D = 1$ ($\varepsilon = 10^{-4}$) and $S_{\mathrm{CHSH}} = 2.4104$ even at $\gamma_D = 100$ ($\varepsilon = 10^{-5}$). For $M = 3$ ($K=9$) and $M = 4$ ($K=16$), exact evaluation yields $S_{\mathrm{CHSH}} = 2.5517$ (limit $2.5523$) and $S_{\mathrm{CHSH}} = 2.6205$ (limit $2.6213$).
+
+The physics explains why $K = 2$ is strictly immune while $K \geq 4$ breaks through: in $K = 2$, the DFS $\mathrm{span}\{\ket{LR}, \ket{RL}\}$ shares its local supports with the decohered $\ket{LL}$ and $\ket{RR}$ states, preventing local separation. Splitting each coarse arm into a fine doublet ($K = 4$) uses the weak coarse-fine cross-phase $\frac{\pi}{4}(s_1 r_2 + s_2 r_1)$ to rotate the fine register into orthogonal states conditioned on the partner's coarse position, while suffering only $O(\varepsilon)$ dephasing. (Notice that $K = 3$ does not admit this splitting; neither uniform nor near-doublet $K=3$ lattices violated CHSH or the three-outcome $\mathrm{CGLMP}_3$ inequality~\cite{Collins2002}, remaining at $I_3 \leq 1.998 < 2$ in our tests.)
+
+\begin{table}[t]
+\caption{Verified CHSH Bell violations ($S > 2$) from the exact, cancellation-free 3D Gaussian-smeared DP master equation ($\gamma_D = 1$) for strictly non-overlapping two-particle geometries. Here $d$ is center-to-center separation, $d_{\min}$ is minimum inter-branch separation, and all density matrices satisfy $\lambda_{\min}(\rho) \geq -10^{-10}$ and $A_i^2 = B_j^2 = I$.}
+\label{tab:3d_chsh}
+\begin{ruledtabular}
+\begin{tabular}{llcccc}
+Protocol & Geometry & $d/R_0$ & $d_{\min}/R_0$ & $K$ & $S_{\mathrm{CHSH}}$ \\
+\colrule
+Double-doublet & Transversal & $0.01$ & $0.01$ & $4$ & $2.3789$ \\
+Double-doublet & Transversal & $0.10$ & $0.10$ & $4$ & $2.2167$ \\
+Double-doublet & Transversal & $0.20$ & $0.20$ & $4$ & $2.0460$ \\
+Double-doublet & Collinear & $0.02$ & $0.0099$ & $4$ & $2.3440$ \\
+Double-doublet & Collinear & $0.10$ & $0.0788$ & $4$ & $2.0983$ \\
+\colrule
+Uniform lattice & Collinear & $0.05$ & $0.03$ & $5$ & $2.0315$ \\
+Uniform lattice & Collinear & $0.10$ & $0.06$ & $5$ & $2.0170$ \\
+Uniform lattice & Transversal & $0.20$ & $0.20$ & $5$ & $2.0110$ \\
+Uniform lattice & Collinear & $0.20$ & $0.12$ & $8$ & $2.0069$ \\
+Uniform lattice & Collinear & $0.05$ & $0.03$ & $12$ & $2.1550$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+At finite separation $d > 0$, the ratio $\eta = a / |b|$ exceeds $1$, so the coarse DFS coherence decays as $\exp[-\gamma_D\pi(\eta - 1)/\varepsilon]$. Balancing this against intra-doublet decay $\exp[-\gamma_D\pi\varepsilon/2]$ sets the optimal splitting $\varepsilon \sim \sqrt{2(\eta - 1)}$. For the $K=4$ double-doublet with the analytic observables at $\gamma_D = 1$, CHSH violation persists up to $\eta_c^{K=4} = 1.007370$, corresponding under Gaussian smearing to $d < 0.1277\,R_0$ (collinear) and $d < 0.2213\,R_0$ (transversal). Table~\ref{tab:3d_chsh} confirms these violations directly on the exact 3D Gaussian-smeared DP master equation, without making the quadratic approximation, using strictly non-overlapping (plane-separated) geometries.
+
+Even uniform lattices (no two-scale engineering) violate CHSH via alternating see-saw optimization over dichotomic observables~\cite{Tilly2021}, beginning at $K = 5$ for $\gamma_D = 1$ ($S \geq 2.040$, rising to $S \geq 2.332$ at $K = 24$) and at $K = 8$ for $\gamma_D = 2$ ($S \geq 2.005$, rising to $S \geq 2.112$ at $K = 20$), as plotted in Fig.~\ref{fig:kbranch}. By contrast, in the wide-spacing transversal regime ($\Delta y \gg R_0$, where $W(x_a - y_b) \approx W(d)\delta_{ab}$), entanglement peaks at $K = 3$ ($E_N = 0.2441$) and decays for larger $K$, with no CHSH violation observed ($S \leq 2$ for all $K \leq 12$).
+
+%----------------------------------------------------------------------
+\section{Continuous-Variable Two-Mode Gaussian States}
+\label{sec:gaussian}
+%----------------------------------------------------------------------
+
+To connect the $K \to \infty$ limit with harmonic-oscillator and free-fall GME proposals~\cite{Krisnanda2020,AngeliCarlesso2025,Kafri2014}, consider two continuous-variable modes $(x_1, p_1, x_2, p_2)$ ($[x_j, p_k] = \ii\delta_{jk}$) in the static-mass limit ($m \to \infty$, ignoring $p_k^2/2m$) with quadratic coupling $H_{\mathrm{int}} = -b x_1 x_2$ and symmetric dissipator $\mathcal{D}(\rho) = -\frac{\gamma_D}{2}(a[x_1,[x_1,\rho]] + a[x_2,[x_2,\rho]] + 2b[x_1,[x_2,\rho]])$, where $\eta = a/b \geq 1$.
+
+\begin{theorem}[Exact two-mode Gaussian CV hierarchy]
+\label{thm:gaussian}
+Starting from uncorrelated pure Gaussian states with variance $\langle x_k^2\rangle_0 = r_0/2$ and $\langle p_k^2\rangle_0 = (2r_0)^{-1}$, set $\tau = b r_0 t \geq 0$. The normal modes $x_\pm = (x_1 \pm x_2)/\sqrt{2}$, $p_\pm = (p_1 \pm p_2)/\sqrt{2}$ decouple into covariance blocks (normalized so vacuum is $I_4$)
+\begin{equation}
+2 V_\pm(\tau) = \begin{pmatrix} r_0 & \pm\tau \\ \pm\tau & \bigl[1 + \tau^2 + 2\gamma_D(\eta \pm 1)\tau\bigr]/r_0 \end{pmatrix}.
+\end{equation}
+The smallest partially transposed symplectic eigenvalue $\tilde{\nu}_-$ obeys
+\begin{equation}
+\label{eq:gauss_nu}
+\tilde{\nu}_-^2 = X - \sqrt{X^2 - \det(2V)},
+\end{equation}
+with $X = 1 + 2\gamma_D\eta\tau + 2\tau^2$ and $\det(2V) = 1 + 4\gamma_D\eta\tau + 4\gamma_D^2(\eta^2 - 1)\tau^2$, while the Gaussian EPR steering measure~\cite{Wiseman2007,Kogias2015} is
+\begin{equation}
+\label{eq:gauss_steer}
+\mathcal{G}(\tau) = \max\!\left(0,\, \tfrac{1}{2}\log_2 \frac{1 + 2\gamma_D\eta\tau + \tau^2}{\det(2V)}\right).
+\end{equation}
+In the late-time limit $\tau \to \infty$:
+\begin{enumerate}
+\item For $\eta = 1$, $E_N = -\log_2\tilde{\nu}_- \sim \frac{1}{2}\log_2(\tau/\gamma_D) \to \infty$, and Gaussian steering turns on strictly for $\tau > 2\gamma_D$ with $\mathcal{G} \sim \frac{1}{2}\log_2(\tau / 4\gamma_D) \to \infty$.
+\item For $\eta > 1$, entanglement occurs if and only if $\eta < \sqrt{1 + \gamma_D^{-2}}$, saturating at $E_N \to -\frac{1}{2}\log_2[\gamma_D^2(\eta^2 - 1)]$, while Gaussian steering occurs if and only if $\eta < \sqrt{1 + (4\gamma_D^2)^{-1}}$, saturating at $\mathcal{G} \to -\frac{1}{2}\log_2[4\gamma_D^2(\eta^2 - 1)]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In the normal-mode basis, $H_{\mathrm{int}} = -\frac{b}{2}(x_+^2 - x_-^2)$ generates $\dot{p}_\pm = \pm b x_\pm$, while $\mathcal{D}(\rho) = -\frac{\gamma_D b}{2}[(\eta+1)[x_+,[x_+,\rho]] + (\eta-1)[x_-,[x_-,\rho]]]$ adds momentum diffusion $\frac{\dd}{\dd t}(2\langle p_\pm^2\rangle) = 2\gamma_D b(\eta \pm 1)$ via $[x,[x,p^2]] = -2$. Transforming back gives $2V = \begin{pmatrix} A & C \\ C^T & A \end{pmatrix}$ with $A = V_+ + V_-$ and $C = V_+ - V_-$, hence $\det A = 1 + 2\gamma_D\eta\tau + \tau^2$, $\det C = -\tau^2$, and $\det(2V) = \det(2V_+)\det(2V_-)$. Applying Simon's criterion~\cite{Simon2000} ($\tilde{\Delta} = 2\det A - 2\det C = 2X$) yields Eq.~\eqref{eq:gauss_nu}, and applying the Wiseman-Jones-Doherty Gaussian steering criterion~\cite{Wiseman2007,Kogias2015} $\det(A - C A^{-1} C^T) = \det(2V)/\det A < 1$ yields Eq.~\eqref{eq:gauss_steer}. Taking $\tau \to \infty$ gives $\tilde{\nu}_-^2 \to \gamma_D^2(\eta^2-1)$ and $\det(2V)/\det A \to 4\gamma_D^2(\eta^2-1)$.
+\end{proof}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig4_gaussian_hierarchy.pdf}
+\caption{(a) Static-mass two-mode Gaussian logarithmic negativity $E_N$ versus $\tau = b r_0 t$ at $\gamma_D = 1$ for several $\eta = a/b$, compared with the $K=2$ ceiling $0.217$. (b) Asymptotic ($\tau \to \infty$) Gaussian entanglement $E_N$ and Gaussian steering $\mathcal{G}$ versus $\eta$, displaying the exact nested hierarchy: Bell nonlocality ($\eta \lesssim 1.0225$ at $K=16$), Gaussian steering ($\eta < \sqrt{5}/2$), and entanglement ($\eta < \sqrt{2}$).}
+\label{fig:gaussian}
+\end{figure*}
+
+Independent checks against a $K=24$ Gaussian-weighted discrete lattice match Eq.~\eqref{eq:gauss_nu} to $2.9\times 10^{-7}$ at $\tau = 1$. At $\gamma_D = 1$, Gaussian steering requires $\eta < \sqrt{5}/2 \approx 1.118034$, giving exact critical separations $d_c^{\mathrm{steer}} = 0.493171\,R_0$ (collinear) and $0.867140\,R_0$ (transversal), strictly tighter than the entanglement thresholds $d_c^{\mathrm{ent}} = 0.850872\,R_0$ (collinear) and $1.547134\,R_0$ (transversal, small $L$)~\cite{TrilloNavascues2025,AngeliCarlesso2025}; see Fig.~\ref{fig:gaussian}. Notably, Banaszek-W\'odkiewicz displaced-parity CHSH~\cite{Banaszek1999} fails to exceed $2$ on these Gaussian states ($\mathrm{BW\text{-}CHSH} \leq 1.01$ for $\tau \geq 1$) because its correlation carries the global purity prefactor $(\det 2V)^{-1/2} \sim (4\gamma_D\tau)^{-1/2} \to 0$, whereas the finite-dimensional dichotomic observables of Sec.~\ref{sec:kbranch} bypass the noisy $p_+$ mode. Finally, restoring a finite mass $m$ (either free-falling or trapped at frequency $\omega$) caps the late-time growth when free wavepacket spreading or harmonic precession mixes momentum diffusion back into position, consistent with the finite $E_N$ observed in Ref.~\cite{AngeliCarlesso2025}.
+
+%----------------------------------------------------------------------
+\section{Experimental Implications}
+\label{sec:exp}
+%----------------------------------------------------------------------
+
+Table~\ref{tab:exp_matrix} translates our passive $K = 2$ bounds into a correlation-only certification table. Exceeding any threshold in the third column strictly rules out the entire continuous Markovian CQ gravity class ($D \succeq D_*$, any smearing kernel $g$, any 3D geometry, any unequal masses, and any unmodeled environmental mass-density noise) in a static-branch $K = 2$ interferometer, with no auxiliary force measurement required.
+
+\begin{table}[t]
+\caption{Correlation-only certification thresholds for passive two-branch ($K=2$) interferometers. Observing a value beyond the CQ gravity ceiling ($\gamma_D \geq 1$) rules out all continuous Markovian CQ gravity models obeying Eq.~\eqref{eq:dd_floor} without measuring the gravitational force or restricting geometry.}
+\label{tab:exp_matrix}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+Observable & Sep./LHS & CQ cap & QG max \\
+\colrule
+Concurrence $C$ & $0$ & $0.162579$ & $1$ \\
+Negativity $\mathcal{N}$ & $0$ & $0.081290$ & $0.5$ \\
+Log-negativity $E_N$ & $0$ & $0.217329$ & $1$ \\
+$|T_{xx}| + |T_{yz}|$ & $1$ & $1$ & $2$ \\
+$|T_{yz}| + |T_{zy}|$ & $1$ & $0.644794$ & $2$ \\
+Rotated $\sigma_1 + \sigma_2$ & $1$ & $1.162579$ & $2$ \\
+CCNR $\|T\|_1$ & $1$ & $1.325159$ & $3$ \\
+$W_{\mathrm{CPK}}^+$ (lower bound) & $0$ & $-0.042556$ & $-0.5$ \\
+3-setting CJWR $F_3$ & $1$ & $1$ & $\sqrt{3}$ \\
+CHSH $S_{\mathrm{CHSH}}$ & $2$ & $2$ & $2\sqrt{2}$ \\
+Filtered $C_{\mathrm{NF}}$ & $0$ & $0.184798$ & $1$ \\
+Filtered $S_{\mathrm{NF}}$ & $2$ & $1.742084$ & $2\sqrt{2}$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+For a concrete diamond-sphere benchmark ($\rho_d = 3510\,\mathrm{kg/m^3}$, $\varepsilon_d = 5.7$), suppressing the retarded Casimir-Polder interaction $V_{\mathrm{CP}} = -\frac{23\hbar c}{4\pi} R^6 (\frac{\varepsilon_d - 1}{\varepsilon_d + 2})^2 d_{\min}^{-7}$ below $10\%$ of $V_g = -G M^2/d_{\min}$ requires $d_{\min} \geq 156.9\,\mu\text{m}$ (independent of $M$, since $M \propto R^3$), or $d_{\min} \geq 230.4\,\mu\text{m}$ for $V_{\mathrm{CP}}/V_g \leq 1\%$. In the canonical Bose \emph{et al.} configuration~\cite{Bose2017} ($M = 10^{-14}\,\mathrm{kg}$, $R = 0.879\,\mu\text{m}$, $d = 450\,\mu\text{m}$, $\Delta x = 250\,\mu\text{m}$, $d_{\min} = 200\,\mu\text{m}$), the unitary Newtonian entangling phase rate is $\dot{\phi}_e = \frac{GM^2}{\hbar}[(d-\Delta x)^{-1} + (d+\Delta x)^{-1} - 2d^{-1}] = 0.1256\,\mathrm{rad/s}$. At $\tau = 2.0\,\mathrm{s}$ ($\Delta\phi_e = 0.2511\,\mathrm{rad}$), unitary quantum gravity predicts $C_{\mathrm{QG}} = |\sin(\Delta\phi_e/2)| = 0.1252$; even at $\tau = 2.5\,\mathrm{s}$ ($\Delta\phi_e = 0.3139\,\mathrm{rad}$), $C_{\mathrm{QG}} = 0.1563$ still lies $3.9\%$ \emph{below} the universal CQ ceiling $0.1626$ (Fig.~\ref{fig:dynamics}(b)). Crossing $C_{\mathrm{max}}(1)$ requires $\Delta\phi_e > 2\arcsin(0.162579) = 0.3266\,\mathrm{rad}$, i.e., $\tau > 2.601\,\mathrm{s}$ in the same setup (whereas a pure CHSH measurement already gives $S_{\mathrm{QG}} = 2\sqrt{1 + \sin^2(\Delta\phi_e/2)} = 2.0156 > 2$ at $\tau = 2.0\,\mathrm{s}$ and $2.0243$ at $\tau = 2.5\,\mathrm{s}$ in the absence of extra noise). Of course, if one also restricts to Gaussian smearing at fixed $d/R_0$, Fig.~\ref{fig:dynamics}(b) shows that the DP peak concurrence is even smaller than $0.1626$, vanishing above $d = 0.8509\,R_0$ (collinear) and $2.2109\,R_0$ (transversal); the strength of $0.1626$ is that it requires no assumption on $R_0$ or the functional form of $g$.
+
+Current experimental bounds place $R_0 > 4.9\times 10^{-10}\,\mathrm{m}$ at $90\%$ C.L. from XENONnT spontaneous radiation searches~\cite{XENONnT2026} (complementing LISA Pathfinder rotational-noise bounds~\cite{LISAPathfinder2025}) and $R_0 \lesssim 1.7\,\mathrm{mm}$ from short-range gravitational force measurements~\cite{Braccini2026}. Inside this open window, the $K=4$ double-doublet and $K=5$ uniform-lattice Bell violations of Sec.~\ref{sec:kbranch} require $d \lesssim 0.22\,R_0$ transversally ($R_0 \gtrsim 0.9\,\mathrm{mm}$ at $d = 200\,\mu\text{m}$), which lies just below $1.7\,\mathrm{mm}$. At $d = 200\,\mu\text{m}$, $R_0 = 1.2\,\mathrm{mm}$, and span $100\,\mu\text{m}$, reaching $u \sim 0.8$ for $K = 5$ takes $t \approx 3.7\times 10^5\,\mathrm{s}$ at $M = 10^{-14}\,\mathrm{kg}$ (falling to $37\,\mathrm{s}$ at $M = 10^{-12}\,\mathrm{kg}$ and $0.37\,\mathrm{s}$ at $M = 10^{-11}\,\mathrm{kg}$). Equally important, in the deep-smearing regime $d \leq 0.22\,R_0$, the smeared gravitational force is suppressed to $F_g/F_N \sim (d/R_0)^3/(6\sqrt{\pi}) \lesssim 10^{-3}$, so a direct force measurement at separation $d$ would independently rule out that regime~\cite{Braccini2026}.
+
+%----------------------------------------------------------------------
+\section{Discussion and Verification}
+\label{sec:discussion}
+%----------------------------------------------------------------------
+
+Our results show that whether Bell nonlocality certifies quantum gravity depends directly on branch multiplicity. For passive two-branch interferometers ($K=2$), the DD trade-off produces universal, cutoff-independent ceilings on entanglement ($C \leq 0.162579$) and forbids direct or hidden CHSH violation as well as projective steering of the SLOCC normal form, giving experimenters a force-free, geometry-free discriminator against all continuous Markovian CQ gravity theories. For multi-branch interferometers ($K \geq 4$), the same theories can harness the correlated dissipator to project onto locally distinguishable, maximally entangled subspaces and saturate Tsirelson's bound $S_{\mathrm{CHSH}} \to 2\sqrt{2}$ in the deep-smearing limit, regardless of how large $\gamma_D$ is.
+
+Three scope boundaries merit explicit note. All theorems assume Markovian, completely positive, Newtonian CQ dynamics obeying Eq.~\eqref{eq:dd_floor}; non-Markovian collapse models, discrete-jump CQ theories, or relativistic effects require separate analysis. The passive $K=2$ ceilings assume static branches without mid-flight path tunneling; as shown in Sec.~\ref{sec:two_branch}E, active local coherent driving pushes $C$ past $0.1626$ (to $0.2245$), though whether any local unitary control protocol on $K=2$ can ever exceed $S_{\mathrm{CHSH}} = 2$ remains open (we observed no violation across all searches). In addition, our explicit LHS certificates cover arbitrary projective measurements rather than general POVMs, and global $\kappa = 1$ optimality for $C$ and $C_{\mathrm{NF}}$ is established numerically (whereas $w_1 = w_2 = 1/2$ optimality for $C$, and full $(\kappa, w_1, w_2, s)$ optimality of $F_3 \leq 1$ and $S_{\mathrm{CHSH}} \leq 2$, are proved analytically).
+
+To make every claim independently auditable, all numerical calculations, exact 3D cancellation-free DP checks, LHS certificates, and figures are reproduced by a single deterministic script (\texttt{tools/cq-gravity-audit.py}, outputting \texttt{AUDITS/cq-gravity-audit.json} in the \texttt{graviton-cert} archive), and the algebraic core (22 public theorems, \texttt{CQG-01}--\texttt{CQG-22}: the DD AM-GM floor, local dephasing reduction, threshold equivalences, Verstraete weight bound, bilinear unit-square reduction, the three cubic positivity identities of Appendix~\ref{app:f3_proof}, the $s \to 0^+$ SLOCC identities, Gaussian thresholds, the 16-case CHSH and 81-case $\mathrm{CGLMP}_3$ LHV bounds, the coarse-phase factorization, and the inductive Schmidt-rank sum $\sum_S d_S^2 = M(2M^2+1)/3$) is formally verified in pure Lean~4 (\texttt{GravitonCert/\allowbreak Studies/\allowbreak ClassicalQuantumGravity.lean}, Lean~v4.36.0, zero external libraries, zero \texttt{sorry}, zero custom axioms).
+
+%----------------------------------------------------------------------
+\appendix
+\section{Proof of Theorem~\ref{thm:f3_chsh} for Asymmetric $\kappa$}
+\label{app:f3_proof}
+%----------------------------------------------------------------------
+
+We prove that at $\gamma_D = 1$, for all $x = \kappa \in (0, 1]$ (with $y = 1/x \geq 1$, covering $\kappa > 1$ by symmetry) and all $s > 0$,
+\begin{align}
+\label{eq:app_target}
+\Phi(x, s) &\equiv 1 - \tfrac{1}{2}\bigl(e^{-2s(x+y-2)} + e^{-2s(x+y+2)}\bigr) \nonumber\\
+&\quad - \bigl(e^{-2sx} + e^{-2sy}\bigr)\sin^2 s \geq 0.
+\end{align}
+Throughout we use $\sin^2 s \leq \min(s^2, 1)$, $x + y - 2 = (1-x)^2/x \geq 0$, $x + y + 2 \geq 4$, and the elementary bounds $e^{-v} \leq (1+v)^{-1}$ and $1 - e^{-v} \geq v/(1+v)$ for $v \geq 0$.
+
+\emph{Region 1: $x \in [\tfrac{3}{5}, 1]$.} Here $e^{-2sx} \leq e^{-6s/5}$, $e^{-2sy} \leq e^{-2s}$, $e^{-2s(x+y-2)} \leq 1$, and $e^{-2s(x+y+2)} \leq e^{-8s}$, so $\Phi \geq \frac{1}{2}(1 - e^{-8s}) - (e^{-6s/5} + e^{-2s})\min(s^2, 1)$. For $s \geq 1$, this is at least $\frac{1}{2}(1 - e^{-8}) - (e^{-6/5} + e^{-2}) = 0.0633 > 0$. For $s \in [\frac{1}{2}, 1]$, both $u^2 e^{-u}$ terms are increasing since $\frac{6}{5}s \leq 2$ and $2s \leq 2$, giving $\Phi \geq \frac{1}{2}(1 - e^{-4}) - (e^{-6/5} + e^{-2}) = 0.0543 > 0$. For $s \in (0, \frac{1}{2}]$, replacing $1 - e^{-8s} \geq 8s/(1+8s)$ and $e^{-cs} \leq (1+cs)^{-1}$ reduces $\Phi \geq 0$ (putting $s = p/(2p+d)$ with $p, d \geq 0$) to
+\begin{equation}
+152 p^3 + 408 p^2 d + 174 p d^2 + 20 d^3 \geq 0,
+\end{equation}
+which holds trivially (formally checked in \texttt{f3\_case\_R1\_small\_s}).
+
+\emph{Region 2: $x \in [\tfrac{3}{10}, \tfrac{3}{5}]$.} Here $y \geq \frac{5}{3}$ and $x + y - 2 \geq \frac{4}{15}$. For $s \geq 1$, $\Phi \geq 1 - \frac{1}{2}e^{-8/15} - \frac{1}{2}e^{-8} - e^{-3/5} - e^{-10/3} = 0.1220 > 0$. For $s \in [\frac{1}{2}, 1]$, $s^2 e^{-3s/5} \leq e^{-3/5}$ and $s^2 e^{-10s/3} \leq (3/5)^2 e^{-2}$ (peak at $s = 3/5$), so $\Phi \geq 1 - \frac{1}{2}e^{-4/15} - \frac{1}{2}e^{-4} - e^{-3/5} - 0.36 e^{-2} = 0.0103 > 0$. For $s \in (0, \frac{1}{2}]$, even dropping the nonnegative term $\frac{1}{2}(1 - e^{-8s/15})$, the rational bound $\frac{4}{1+8s} \geq s(\frac{5}{5+3s} + \frac{3}{3+10s})$ reduces under $s = p/(2p+d)$ to
+\begin{equation}
+474 p^3 + 1365 p^2 d + 566 p d^2 + 60 d^3 \geq 0,
+\end{equation}
+checked in \texttt{f3\_case\_R2b1\_small\_s}.
+
+\emph{Region 3: $x \in (0, \tfrac{3}{10}]$.} Here $y \geq \frac{10}{3}$ and $x + y - 2 \geq \frac{49}{100 x} \geq \frac{49}{30}$. For $s \geq \frac{9}{10}$, using $\sin^2 s \leq 1$, $x + y + 2 > 1/x$, $1 - e^{-2sx} \geq 1 - e^{-9x/5} \geq 1.2 x$ (by concavity on $[0, 0.3]$ since $1 - e^{-0.54} = 0.4173 > 0.36$), and $e^{-z} \leq (ez)^{-1}$ for $z > 0$:
+\begin{align}
+\tfrac{1}{2}e^{-2s(x+y-2)} + \tfrac{3}{2}e^{-2s/x}
+&\leq \tfrac{1}{2}e^{-0.882/x} + \tfrac{3}{2}e^{-1.8/x} \nonumber\\
+&\leq \Bigl(\frac{1}{1.764\,e} + \frac{3}{3.6\,e}\Bigr) x \nonumber\\
+&= 0.5151\,x < 1.2\,x.
+\end{align}
+For $s \in [\frac{1}{2}, \frac{9}{10}]$, $s^2 \leq 0.81$ and $s^2 e^{-20s/3} \leq 0.25 e^{-10/3}$, so $\Phi \geq 1 - \frac{1}{2}e^{-49/30} - \frac{1}{2}e^{-4} - 0.81 - 0.25 e^{-10/3} = 0.0743 > 0$. For $s \in (0, \frac{1}{2}]$, dropping $\frac{1}{2}(1 - e^{-2s(x+y-2)}) \geq 0$ and replacing $e^{-2sx} \leq 1$, the rational bound $\frac{4}{1+8s} \geq s(1 + \frac{3}{3+20s})$ reduces under $s = p/(2p+d)$ to
+\begin{equation}
+96 p^3 + 372 p^2 d + 146 p d^2 + 12 d^3 \geq 0,
+\end{equation}
+checked in \texttt{f3\_case\_R2b2\_small\_s}. This completes the proof.
+
+%----------------------------------------------------------------------
+\section{Closed-Form SLOCC Normal Form}
+\label{app:slocc}
+%----------------------------------------------------------------------
+
+For $\rho_{\mathrm{quad}}(s, \gamma_D)$, the $4\times 4$ matrix $R_{\mu\nu} = \Tr[\rho_{\mathrm{quad}}(\sigma_\mu\otimes\sigma_\nu)]$ decomposes into $B_{0x} \oplus B_{yz}$ with $B_{0x} = \begin{pmatrix} 1 & a \\ a & b \end{pmatrix}$ and $B_{yz} = \begin{pmatrix} c & -y \\ -y & 0 \end{pmatrix}$. With the Minkowski metric $G = \mathrm{diag}(1, -1, -1, -1)$, the squared Lorentz singular values are the eigenvalues of $R G R^T G = M_{0x} \oplus B_{yz}^2$~\cite{Verstraete2001}, where
+\begin{equation}
+M_{0x} = \begin{pmatrix} 1 - a^2 & a(b-1) \\ a(1-b) & b^2 - a^2 \end{pmatrix}.
+\end{equation}
+Since $\Tr M_{0x} = 1 + b^2 - 2a^2$ and $\det M_{0x} = (b - a^2)^2$, the discriminant is $(1 + b^2 - 2a^2)^2 - 4(b - a^2)^2 = c^2[(1+b)^2 - 4a^2] = c^2 D_0^2$, so the positive square roots of the eigenvalues are $s_0 = \frac{1}{2}(D_0 + c)$ and $s_x = \frac{1}{2}(D_0 - c)$. The eigenvalues of $B_{yz}$ have magnitudes $s_{y,z} = \frac{1}{2}(D_y \pm c)$. Dividing $(s_x, s_y, s_z)$ by $s_0$ gives Eq.~\eqref{eq:nf_closed}.
+
+\bibliography{paper}
+
+\end{document}
