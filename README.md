@@ -9,7 +9,7 @@
 - **Working Paper 05 Preprint DOI (Biophysical Quantum-to-Neuron Gates):** https://doi.org/10.5281/zenodo.24577879 (all versions: https://doi.org/10.5281/zenodo.24577878)
 - **Working Paper 06 Preprint DOI (Relational Temporal Binding Theory, v1.5.0):** https://doi.org/10.5281/zenodo.24852632 (all versions: https://doi.org/10.5281/zenodo.24598696)
 - **Empirical Clinical EEG Preprint DOI (118-Subject IMRaD Benchmark):** https://doi.org/10.5281/zenodo.24853492 (all versions: https://doi.org/10.5281/zenodo.24853491)
-- **Working Paper 07 Preprint (Classical-Quantum Gravity Nonlocality, v1.10.0):** [`paper/graviton-working-paper-07.pdf`](paper/graviton-working-paper-07.pdf) (live at https://gravitonresearch.org/writing/cq-gravity-nonlocality/)
+- **Working Paper 07 Preprint DOI (Classical-Quantum Gravity Nonlocality, v1.10.0):** https://doi.org/10.5281/zenodo.25513294 (all versions: https://doi.org/10.5281/zenodo.25513293; PDF: [`paper/graviton-working-paper-07.pdf`](paper/graviton-working-paper-07.pdf); web: https://gravitonresearch.org/writing/cq-gravity-nonlocality/)
 - **Software Archive DOI (`graviton-cert`):** https://doi.org/10.5281/zenodo.24570906 (all versions: https://doi.org/10.5281/zenodo.24570905)
 - **Live Kernel Audit Ledger:** https://gravitonresearch.org/#kernel-audit
 - **Repository:** https://github.com/GravitonR/graviton-cert

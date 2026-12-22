@@ -3,7 +3,7 @@
 - **Script:** `tools/cq-gravity-audit.py` (deterministic seed, Python 3 + `numpy`, `scipy`, `matplotlib`)
 - **Output:** `AUDITS/cq-gravity-audit.json`
 - **Lean 4 Module:** `GravitonCert/Studies/ClassicalQuantumGravity.lean` (22 theorems, Lean `v4.36.0`, zero external libraries, zero `sorryAx`, zero custom axioms)
-- **Working Paper 07:** `paper/graviton-working-paper-07.pdf` (source in `paper/cq-gravity-nonlocality/`)
+- **Working Paper 07:** `paper/graviton-working-paper-07.pdf` (source in `paper/cq-gravity-nonlocality/`, Preprint DOI: https://doi.org/10.5281/zenodo.25513294)
 
 ## Verified Headlines (`gamma_D = 1`)
 
