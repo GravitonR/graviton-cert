@@ -1,0 +1,341 @@
+\documentclass[aps,prd,twocolumn,nofootinbib,floatfix]{revtex4-2}
+
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+
+\begin{document}
+
+\title{Local-Noise No-Go, Geometric Capacity Thresholds, and Zero-Smearing Bell Nonlocality\\ in Continuous Markovian Classical-Quantum Gravity}
+
+\author{Inam Haq}
+\thanks{Graviton Research Foundation, \url{https://gravitonresearch.org}. ORCID: \href{https://orcid.org/0009-0005-4331-0409}{0009-0005-4331-0409}. Preprint DOI: \href{https://doi.org/10.5281/zenodo.25555074}{10.5281/zenodo.25555074}. Lean~4 verification module (Study~19, \texttt{CQC-01}--\texttt{CQC-14}) and deterministic audit script: \url{https://github.com/GravitonR/graviton-cert} (tag \texttt{v1.11.0}).}
+\affiliation{Graviton Research Foundation}
+
+\date{December 22, 2026}
+
+\begin{abstract}
+Recent analyses of continuous Markovian classical-quantum (CQ) gravity treat gravitationally mediated entanglement (GME) as an artifact of macroscopic mass-density smearing $R_0 \sim d$ that suppresses Newton's $1/r^2$ force at the experiment separation $d$. Here we show, directly at the operator level of the full infinite-dimensional master equation (with kinetic recoil $\hat{p}^2/2m$, arbitrary branch count $K$, arbitrary non-Gaussian states, arbitrary time-dependent local Hamiltonians and baths, and adaptive local operations and classical communication), that this picture splits sharply along two lines: spatial locality of the classical noise and the electrostatic capacity of the two laboratory volumes. For any spatially local CQ gravity theory ($\lambda(\mathbf{x},\mathbf{y}) = \lambda_0(\mathbf{x})\delta^{(3)}(\mathbf{x}-\mathbf{y})$, $W(\mathbf{x},\mathbf{y}) = W_0(\mathbf{x})\delta^{(3)}(\mathbf{x}-\mathbf{y})$ obeying $\lambda_0 W_0 \geq 1$), an exact sum-of-squares identity proves that the partial-transposed generator is completely positive for every pair of disjoint supports $B_1 \cap B_2 = \emptyset$ at every separation $d > 0$, rendering the full dynamics unconditionally completely PPT-preserving (CPPT); interleaved half-period combs approach the bound from below ($c_{\mathrm{crit}} = 0.998398 \to 1^-$), establishing sharpness. Under infinite-tail Gaussian smearing $g_{R_0}$, entanglement in local CQ gravity survives only inside the narrow tail-overlap zone ($d < 0.5883\,R_0$ collinearly, $d < 1.0960\,R_0$ transversally). For general nonlocal CQ gravity obeying the decoherence-diffusion trade-off $D \succeq \gamma_D D_*$ (including minimal-noise Di\'osi-Penrose gravity $D_* = G/|\mathbf{x}-\mathbf{y}|$), the full non-static dynamics is CPPT whenever the zero-total-mass gravitational contraction norm obeys $\sigma_0(B_1,B_2;g) \leq \gamma_D/\sqrt{\gamma_D^2+1}$ ($1/\sqrt{2}$ at $\gamma_D = 1$), and fails CPPT immediately above that threshold. For two disjoint spherical laboratories of radii $R_1, R_2$ at center separation $D$ with zero smearing ($R_0 = 0$), the exact unconstrained bispherical norm $\sigma_{\mathrm{all}} = e^{-\mu/2}$ ($\cosh\mu = (D^2-R_1^2-R_2^2)/(2R_1 R_2)$) yields the closed-form sufficient CPPT law $D^2 \geq (R_1+R_2)^2 + R_1 R_2/[\gamma_D^2(\gamma_D^2+1)]$ ($D/R \geq 3/\sqrt{2} = 2.121320$ for equal balls at $\gamma_D = 1$), tightening to $D_*/R = 2.03582433$ (gap $0.0358\,R$) when total mass conservation ($\ell \geq 1$) is enforced. Flattening the geometry breaks the smearing and force-suppression consensus completely: two strictly plane-separated flat square plates at $R_0 = 0$ (100\% unmodified $1/r^2$ Newtonian gravity, crystal nuclear-graininess correction $5.40 \times 10^{-7}$ for a $1\,\mathrm{mm}\times 10\,\mu\mathrm{m}$ plate) generate two-branch entanglement for $W/d \gtrsim 8$ ($C_{\max} = 0.0793$ at $W/d = 20$), and four-branch thin disks violate the CHSH Bell inequality at $R_0 = 0$ ($S_{\mathrm{CHSH}} = 2.0871$ at $R/d = 300$, $2.3271$ at $R/d = 5000$, and $2.0777$ at finite thickness $h/d = 0.1$). Wide multi-branch arrays of smeared masses likewise entangle at $d = 3\,R_0$ ($F_g/F_N = 78.8\%$, $E_N = 0.00126$) and $d \geq 10\,R_0$ ($F_g/F_N > 99.9999\%$). Fourteen core algebraic theorems are kernel-verified in pure Lean~4.36.0 with zero external libraries and zero \texttt{sorry}.
+\end{abstract}
+
+\maketitle
+
+%----------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+%----------------------------------------------------------------------
+
+Tabletop proposals to test whether gravity is quantum search for gravitationally mediated entanglement (GME) between two isolated masses~\cite{Bose2017,MarlettoVedral2017,Krisnanda2020}. Because local operations and classical communication (LOCC) cannot create entanglement, seeing GME rules out every classical theory whose induced channel is separable.
+
+Continuous, Markovian, completely positive classical-quantum (CQ) models of gravity~\cite{TilloyDiosi2016,TilloyDiosi2017,Oppenheim2023NatComm} sit outside LOCC when their matter-decoherence kernel $D(\mathbf{x},\mathbf{y})$ carries spatial correlations between the two particles. Trillo and Navascu\'es showed that the minimal-noise Di\'osi-Penrose (DP) model~\cite{Diosi1987,Diosi1989,Penrose1996} generates GME between two two-branch Gaussian-smeared masses whenever their separation $d$ falls below $0.8509\,R_0$ collinearly or $2.2109\,R_0$ transversally~\cite{TrilloNavascues2025}. Subsequent work extended this threshold across Markovian hybrid models~\cite{AngeliCarlesso2025}, confronted $R_0$ with underground collapse and space-based noise data~\cite{LISAPathfinder2025,XENONnT2026}, and proved that for plane-separated two-branch masses obeying the Oppenheim decoherence-diffusion (DD) trade-off, generating GME forces the gravitational attraction to drop below $16\%$ of its Newtonian value~\cite{Braccini2026}. In our companion paper~\cite{Haq2026WP07}, we derived sharp cutoff-independent correlation ceilings for passive two-branch interferometers ($C \leq 0.162579$, $F_3 \leq 1$, $S_{\mathrm{CHSH}} \leq 2$) and constructed multi-branch ($K \geq 4$) states that saturate Tsirelson's bound $2\sqrt{2}$ in the deep-smearing regime $d \ll R_0$.
+
+That entire body of work leaves two deep physical questions unresolved. First, every existing no-go bound assumes static spatial branches (dropping kinetic recoil $\hat{p}^2/2m$), passive evolution (no time-dependent traps, squeezing, or local unitary driving), or a fixed number of branches $K=2$. Can kinetic recoil, harmonic resonance, parametric squeezing, active local control, or adaptive LOCC defeat the entanglement threshold? Second, does GME in continuous Markovian CQ gravity really require macroscopic smearing $R_0 \sim d$ and a suppressed short-range gravitational force, as the $2.21\,R_0$ and $16\%$ force bounds suggest?
+
+We answer both questions directly at the generator level of the full infinite-dimensional CQ master equation on $L^2(B_1)\otimes L^2(B_2)$. By taking the partial transpose of the Lindbladian itself, we prove three sharp results:
+\begin{enumerate}
+\item \emph{Spatially local CQ gravity cannot entangle disjoint bodies at any separation.} Whenever the classical gravitational noise $W(\mathbf{x},\mathbf{y}) = W_0(\mathbf{x})\delta^{(3)}(\mathbf{x}-\mathbf{y})$ and matter decoherence $\lambda(\mathbf{x},\mathbf{y}) = \lambda_0(\mathbf{x})\delta^{(3)}(\mathbf{x}-\mathbf{y})$ are spatially local and satisfy Oppenheim's DD trade-off $\lambda_0(\mathbf{x})W_0(\mathbf{x}) \geq 1$, an exact sum-of-squares identity guarantees that the partial-transposed Kossakowski operator is positive semidefinite for every pair of disjoint supports $B_1 \cap B_2 = \emptyset$. The full non-static, non-Gaussian, actively controlled dynamics is unconditionally completely PPT-preserving (CPPT), forbidding all distillable entanglement and all negativity forever.
+\item \emph{Nonlocal CQ gravity ($D \succeq \gamma_D D_*$) is controlled by a single geometric capacity invariant.} Regardless of kinetic recoil, branch count $K$, wavepacket shape, local traps, cooling baths, or adaptive LOCC, the full dynamics is CPPT whenever the zero-total-mass contraction norm satisfies $\sigma_0(B_1,B_2;g) \leq \gamma_D/\sqrt{\gamma_D^2+1}$. For two disjoint spherical laboratories of radii $R_1, R_2$ at center separation $D$ with zero smearing ($R_0 = 0$), exact bispherical potential theory gives a closed-form sufficient CPPT bound $D^2 \geq (R_1+R_2)^2 + R_1 R_2/[\gamma_D^2(\gamma_D^2+1)]$, tightening for equal balls at $\gamma_D = 1$ from $D/R \geq 3/\sqrt{2} = 2.121320$ to $D_*/R = 2.03582433$ once total mass conservation ($\ell \geq 1$) is enforced.
+\item \emph{Nonlocal CQ gravity ($D = D_*$) entangles and violates Bell's inequality at $R_0 = 0$ with 100\% unmodified Newtonian gravity.} For two spheres at $R_0 = 0$, Newton's shell theorem locks $b/a \leq 5/12 < 1/\sqrt{2}$, explaining why spheres need macroscopic smearing. Flat parallel plates have no such obstruction: two strictly plane-separated square plates at $R_0 = 0$ cross $1/\sqrt{2}$ at aspect ratio $W/d \approx 8$ ($C_{\max} = 0.0793$ at $W/d = 20$), crystal nuclear granularity contributes less than $10^{-6}$ to the decoherence rate of a $1\,\mathrm{mm}\times 10\,\mu\mathrm{m}$ plate, and four-branch thin disks violate the CHSH Bell inequality~\cite{CHSH1969} at $R_0 = 0$ ($S_{\mathrm{CHSH}} = 2.0871$ at $R/d = 300$, $2.3271$ at $R/d = 5000$, and $2.0777$ at finite thickness $h/d = 0.1$). Even for smeared point masses, wide multi-branch transverse arrays break both the $2.21\,R_0$ cutoff and the $16\%$ force-suppression bound ($E_N = 0.00126$ at $d = 3\,R_0$, $F_g/F_N = 78.8\%$).
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\section{Partial-Transposed Master Equation and CPPT Criterion}
+\label{sec:cppt}
+%----------------------------------------------------------------------
+
+Consider two quantum systems with fixed total masses $M_1, M_2$ whose mass densities are supported inside regions $B_1, B_2 \subset \mathbb{R}^3$. Under a continuous Markovian CQ gravitational theory in the Newtonian limit~\cite{TilloyDiosi2016,Oppenheim2023NatComm,Braccini2026}, the full density operator $\rho(t)$ on $\mathcal{H}_1 \otimes \mathcal{H}_2$ (allowing arbitrary internal spins, ancillas, and center-of-mass or many-body position coordinates) evolves as
+\begin{equation}
+\label{eq:full_master}
+\partial_t \rho = \mathcal{L}_{\mathrm{loc}}(t)(\rho) + \mathcal{L}_{\mathrm{CQ}}(\rho),
+\end{equation}
+where $\mathcal{L}_{\mathrm{loc}}(t) = \mathcal{L}_1(t) \otimes \mathrm{id}_2 + \mathrm{id}_1 \otimes \mathcal{L}_2(t)$ encodes arbitrary time-dependent local Hamiltonians (including full kinetic energy $\hat{p}_1^2/2m_1 + \hat{p}_2^2/2m_2$, anharmonic or parametrically modulated traps, and active local unitary driving) together with arbitrary local Lindblad baths, cooling, and ancilla couplings, and
+\begin{align}
+\label{eq:L_CQ}
+\mathcal{L}_{\mathrm{CQ}}(\rho) &= \frac{\ii}{\hbar}[\hat{H}_N, \rho] \nonumber\\
+&\quad - \frac{1}{2\hbar} \iint \dd^3 x\,\dd^3 y\, D(\mathbf{x},\mathbf{y}) \bigl[\hat{\mu}(\mathbf{x}), [\hat{\mu}(\mathbf{y}), \rho]\bigr].
+\end{align}
+Here $\hat{\mu}(\mathbf{x}) = \hat{\mu}_1(\mathbf{x}) + \hat{\mu}_2(\mathbf{x})$ is the total (possibly smeared) mass-density operator, $\hat{H}_N = \frac{1}{2}\iint \dd^3 x\,\dd^3 y\, D_*(\mathbf{x}-\mathbf{y})\hat{\mu}(\mathbf{x})\hat{\mu}(\mathbf{y})$ with $D_*(\mathbf{x}-\mathbf{y}) = G/|\mathbf{x}-\mathbf{y}|$, and $D(\mathbf{x},\mathbf{y})$ is a real, symmetric, positive-semidefinite (PSD) kernel obeying the Oppenheim DD trade-off~\cite{Oppenheim2023NatComm,TilloyDiosi2017}
+\begin{equation}
+\label{eq:dd}
+D(k) = \lambda(k) + \frac{W(k)}{4\kappa^2 k^4} \geq \frac{\sqrt{\lambda(k)W(k)}}{\kappa k^2} \geq \gamma_D D_*(k),
+\end{equation}
+with $\kappa = (4\pi G)^{-1}$, $D_*(k) = 4\pi G/k^2$, and $\gamma_D \geq 1$.
+
+Let $T_2$ denote partial transposition on $\mathcal{H}_2$ in the position basis (where $\hat{\mu}_2(\mathbf{x})^{T_2} = \hat{\mu}_2(\mathbf{x})$ is real-symmetric and $[\hat{\mu}_1(\mathbf{x}), \hat{\mu}_2(\mathbf{y})] = 0$). Every local GKLS generator satisfies $(\mathcal{L}_{\mathrm{loc}}(t))^{T_2} = \mathcal{L}_1(t) \otimes \mathrm{id}_2 + \mathrm{id}_1 \otimes \mathcal{L}_2^{T_2}(t)$, which remains a valid GKLS generator because transposition preserves complete positivity on $\mathcal{H}_2$. Now compute $\mathcal{L}_{\mathrm{CQ}}^{T_2}(\sigma) \equiv \bigl(\mathcal{L}_{\mathrm{CQ}}(\sigma^{T_2})\bigr)^{T_2}$. Using $(A_1 B_2 \rho)^{T_2} = A_1 \rho^{T_2} B_2$ and $(A_1 \rho B_2)^{T_2} = A_1 B_2 \rho^{T_2}$ for real-symmetric $B_2$, the local self-energy terms $\hat{H}_{1,\mathrm{self}}$ and $\hat{H}_{2,\mathrm{self}}$ simply contribute a local unitary commutator $\frac{\ii}{\hbar}[\hat{H}_{1,\mathrm{self}} - \hat{H}_{2,\mathrm{self}}, \sigma]$, while the interaction commutator transforms into
+\begin{equation}
+\bigl(\ii [\hat{\mu}_1(\mathbf{x})\hat{\mu}_2(\mathbf{y}), \rho]\bigr)^{T_2} = \ii \bigl(\hat{\mu}_1(\mathbf{x})\sigma \hat{\mu}_2(\mathbf{y}) - \hat{\mu}_2(\mathbf{y})\sigma \hat{\mu}_1(\mathbf{x})\bigr),
+\end{equation}
+and the cross-dissipator flips sign:
+\begin{align}
+&\bigl(-\hat{\mu}_1(\mathbf{x})\hat{\mu}_2(\mathbf{y})\rho - \rho \hat{\mu}_1(\mathbf{x})\hat{\mu}_2(\mathbf{y}) \nonumber\\
+&\quad + \hat{\mu}_1(\mathbf{x})\rho\hat{\mu}_2(\mathbf{y}) + \hat{\mu}_2(\mathbf{y})\rho\hat{\mu}_1(\mathbf{x})\bigr)^{T_2} \nonumber\\
+&= -\bigl(\hat{\mu}_1(\mathbf{x})\sigma\hat{\mu}_2(\mathbf{y}) + \hat{\mu}_2(\mathbf{y})\sigma\hat{\mu}_1(\mathbf{x}) - \{\hat{\mu}_1(\mathbf{x})\hat{\mu}_2(\mathbf{y}), \sigma\}\bigr).
+\end{align}
+Because $[\hat{\mu}_1(\mathbf{x}), \hat{\mu}_2(\mathbf{y})] = 0$, the imaginary $\pm \ii D_*(\mathbf{x}-\mathbf{y})$ terms cancel identically inside the anticommutator $-\frac{1}{2}\{\hat{\mu}_a \hat{\mu}_b, \sigma\}$. Thus $\mathcal{L}_{\mathrm{CQ}}^{T_2}$ takes exact Gorini-Kossakowski-Sudarshan-Lindblad (GKLS) form,
+\begin{align}
+\label{eq:LT2_gkls}
+\mathcal{L}_{\mathrm{CQ}}^{T_2}(\sigma) &= \frac{\ii}{\hbar}[\hat{H}_{1,\mathrm{self}} - \hat{H}_{2,\mathrm{self}}, \sigma] \nonumber\\
+&\quad + \sum_{a,b=1}^2 \iint \dd^3 x\,\dd^3 y\, \mathcal{K}_{ab}(\mathbf{x},\mathbf{y}) \nonumber\\
+&\qquad \times \Bigl(\hat{\mu}_a(\mathbf{x})\sigma \hat{\mu}_b(\mathbf{y}) - \tfrac{1}{2}\{\hat{\mu}_b(\mathbf{y})\hat{\mu}_a(\mathbf{x}), \sigma\}\Bigr),
+\end{align}
+with $2\times 2$ block Hermitian Kossakowski operator
+\begin{equation}
+\label{eq:K_block}
+\mathcal{K}(D) = \frac{1}{\hbar}\begin{pmatrix} D_{11} & -D_{12} + \ii D_{*,12} \\ -D_{21} - \ii D_{*,21} & D_{22} \end{pmatrix}.
+\end{equation}
+
+Moreover, total mass conservation fixes $\int \hat{\mu}_a(\mathbf{x})\,\dd^3 x = M_a \hat{I}$ to be a c-number scalar multiple of the identity. Subtracting any fixed reference profile $c_a(\mathbf{x})\hat{I}$ with $\int c_a = M_a$ leaves the dissipator unchanged and adds only a local potential to $\hat{H}_N$. Hence $\mathcal{K}(D)$ only acts on the zero-total-mass fluctuation subspace $\mathcal{M}_0(\Omega_1) \oplus \mathcal{M}_0(\Omega_2)$, where $\mathcal{M}_0(\Omega_a) = \{f \in \mathcal{D}'(\Omega_a) : \int f = 0\}$ and $\Omega_a = \operatorname{supp}(\hat{\mu}_a)$.
+
+\begin{lemma}[Generator-level CPPT criterion]
+\label{lem:cppt}
+If $\mathcal{K}(D) \succeq 0$ on $\mathcal{M}_0(\Omega_1) \oplus \mathcal{M}_0(\Omega_2)$, then $\mathcal{L}_{\mathrm{CQ}}^{T_2}$ is a valid GKLS generator. By the Lie-Trotter product formula, the time-ordered propagator of Eq.~\eqref{eq:full_master} with arbitrary local Hamiltonians (including $\hat{p}^2/2m$), arbitrary local baths and ancillas, and arbitrary rounds of adaptive LOCC is completely PPT-preserving (CPPT). Starting from any PPT (in particular, separable) state, $\rho(t)^{T_2} \succeq 0$ for all $t \geq 0$: logarithmic negativity $E_N(\rho(t)) = 0$, distillable entanglement $E_D(\rho(t)) = 0$~\cite{Peres1996,Horodecki1998,VidalWerner2002}, and all entanglement, steering, and Bell nonlocality vanish in $2\times 2$, $2\times 3$, and $1\times N$ Gaussian systems~\cite{Horodecki1996,Simon2000}.
+\end{lemma}
+
+We keep the epistemic boundary of Lemma~\ref{lem:cppt} explicit: CPPT rules out every form of negative-partial-transpose (NPT) and distillable entanglement, as well as all entanglement in qubit-qubit, qubit-qutrit, and two-mode Gaussian systems, but does not by itself exclude hypothetical PPT bound entanglement~\cite{Horodecki1998,VertesiBrunner2014} in non-Gaussian systems of local dimension $\geq 3$.
+
+%----------------------------------------------------------------------
+\section{Theorem 1: Exact Sum-of-Squares No-Go for Spatially Local CQ Gravity}
+\label{sec:local}
+%----------------------------------------------------------------------
+
+In spatially local CQ gravity~\cite{Oppenheim2023NatComm}, both the matter decoherence kernel and the classical gravitational-field noise covariance are ultralocal in position space:
+\begin{align}
+\lambda(\mathbf{x},\mathbf{y}) &= \lambda_0(\mathbf{x})\delta^{(3)}(\mathbf{x}-\mathbf{y}), \nonumber\\
+W(\mathbf{x},\mathbf{y}) &= W_0(\mathbf{x})\delta^{(3)}(\mathbf{x}-\mathbf{y}),
+\end{align}
+with $\lambda_0(\mathbf{x}) > 0$, $W_0(\mathbf{x}) > 0$, and the pointwise DD trade-off $\lambda_0(\mathbf{x})W_0(\mathbf{x}) \geq 1$. Solving Poisson's equation gives the effective matter-decoherence operator $D_{\mathrm{loc}} = \lambda_0 + \frac{1}{4\kappa^2} G_2 W_0 G_2$, where $G_2 = (-\nabla^2)^{-1}$ has kernel $(4\pi |\mathbf{x}-\mathbf{y}|)^{-1}$ and $D_* = \kappa^{-1} G_2$.
+
+\begin{theorem}[Unconditional CPPT no-go for spatially local CQ gravity]
+\label{thm:local}
+Suppose the smeared mass-density supports are disjoint, $\Omega_1 \cap \Omega_2 = \emptyset$ (in particular, $R_0 = 0$ for any two disjoint 3D bodies, or any compactly supported smearing of radius $R_0$ with gap $d \geq 2 R_0$). Then for every pair of complex-valued functions $f_1 \in L^2(\Omega_1)$ and $f_2 \in L^2(\Omega_2)$, setting $g = f_1 + f_2$ and $h = f_1 - f_2$, the quadratic form of $\hbar\,\mathcal{K}(D_{\mathrm{loc}})$ satisfies the exact sum-of-squares identity
+\begin{align}
+\label{eq:sos}
+&\langle (f_1, f_2), \hbar\,\mathcal{K}(D_{\mathrm{loc}})(f_1, f_2) \rangle \nonumber\\
+&\quad = \int_{\mathbb{R}^3} \left(\lambda_0(\mathbf{x}) - \frac{1}{W_0(\mathbf{x})}\right)\bigl(|f_1(\mathbf{x})|^2 + |f_2(\mathbf{x})|^2\bigr)\,\dd^3 x \nonumber\\
+&\qquad + \int_{\mathbb{R}^3} \left|\frac{g(\mathbf{x})}{\sqrt{W_0(\mathbf{x})}} - \frac{\ii \sqrt{W_0(\mathbf{x})}}{2\kappa}\bigl(G_2 h\bigr)(\mathbf{x})\right|^2 \dd^3 x \geq 0.
+\end{align}
+Consequently, every spatially local continuous Markovian CQ gravity theory obeying $\lambda_0 W_0 \geq 1$ is unconditionally CPPT for all disjoint supports at every separation $d > 0$, regardless of shape, aspect ratio, branch count $K$, kinetic recoil, active local control, or adaptive LOCC.
+\end{theorem}
+
+\begin{proof}
+Because $\Omega_1 \cap \Omega_2 = \emptyset$, at each $\mathbf{x} \in \mathbb{R}^3$ at most one of $f_1(\mathbf{x}), f_2(\mathbf{x})$ is nonzero, so $|g(\mathbf{x})|^2 = |f_1(\mathbf{x})|^2 + |f_2(\mathbf{x})|^2$ pointwise and the local cross-term $\langle f_1, \lambda_0 f_2 \rangle = 0$. The remaining terms in $\langle (f_1, f_2), \hbar\,\mathcal{K}(D_{\mathrm{loc}})(f_1, f_2)\rangle$ are $\langle f_1, \lambda_0 f_1\rangle + \langle f_2, \lambda_0 f_2\rangle$, the field-diffusion term $\frac{1}{4\kappa^2}\langle h, G_2 W_0 G_2 h\rangle = \int \frac{W_0}{4\kappa^2}|G_2 h|^2\,\dd^3 x$, and the imaginary Newtonian cross-term $\frac{\ii}{\kappa}(\langle f_1, G_2 f_2\rangle - \langle f_2, G_2 f_1\rangle) = -\frac{2}{\kappa}\operatorname{Im}\langle f_1, G_2 f_2\rangle$. Because $G_2$ is Hermitian, $\langle f_1, G_2 f_1\rangle$ and $\langle f_2, G_2 f_2\rangle$ are real, so
+\begin{align}
+\operatorname{Im}\langle g, G_2 h\rangle &= \operatorname{Im}\bigl(\langle f_2, G_2 f_1\rangle - \langle f_1, G_2 f_2\rangle\bigr) \nonumber\\
+&= -2\operatorname{Im}\langle f_1, G_2 f_2\rangle.
+\end{align}
+Expanding the squared norm in Eq.~\eqref{eq:sos} uses $2\operatorname{Re}\langle u, -\ii v\rangle = 2\operatorname{Im}\langle u, v\rangle$, reproducing $\int W_0^{-1}|g|^2 + \int \frac{W_0}{4\kappa^2}|G_2 h|^2 + \frac{1}{\kappa}\operatorname{Im}\langle g, G_2 h\rangle$ identically. Substituting $|g|^2 = |f_1|^2 + |f_2|^2$ and adding $\int (\lambda_0 - W_0^{-1})(|f_1|^2 + |f_2|^2) \geq 0$ completes the proof.
+\end{proof}
+
+Notice what happens if one ignores disjointness and checks the $2\times 2$ momentum-space matrix $M(\mathbf{k})$ pointwise: its determinant is $\lambda_0^2 + (\lambda_0 W_0 - 2)/(2\kappa^2 k^4)$, which is manifestly nonnegative only for $\lambda_0 W_0 \geq 2$ (Lean theorem \texttt{CQC-05}). Disjointness sharpens the threshold by an exact factor of $2$, all the way down to Oppenheim's physical bound $\lambda_0 W_0 = 1$.
+
+Is $\lambda_0 W_0 = 1$ truly sharp? Figure~\ref{fig:local}(a) plots the exact critical product $c_{\mathrm{crit}} = \lambda_0 W_0$ (computed via the exact generalized eigenvalue problem in Sec.~\ref{sec:verify}) across gapped half-spaces, touching half-spaces ($c_{\mathrm{crit}} = 0.7458$ at $k_\perp = 0.05$), disjoint quarter-period combs ($0.5528$), and interleaved half-period combs of shrinking period $P$. As $P$ drops from $80$ to $4$ grid points, $c_{\mathrm{crit}}$ climbs monotonically from $0.5831$ to $0.998398$, converging directly to $1^-$ without ever crossing it. On 200 random 12-dimensional complex vectors with disjoint supports, Eq.~\eqref{eq:sos} holds to $1.71 \times 10^{-13}$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_local_vs_nonlocal_nogo.pdf}
+\caption{(a) Critical DD product $c_{\mathrm{crit}} = \lambda_0 W_0$ for spatially local CQ gravity across disjoint geometries, converging sharply to the exact sum-of-squares wall $c = 1$ (Theorem~\ref{thm:local}) on fine interleaved half-period combs ($c_{\mathrm{crit}} = 0.998398$ at $P = 4$). (b) When infinite-tail Gaussian smearing $g_{R_0}$ introduces nonzero tail overlap between the two bodies, spatially local CQ gravity at $\lambda_0 W_0 = 1$ entangles only inside $d < 0.5883\,R_0$ (collinear dipole) and $d < 1.0960\,R_0$ (transversal), well inside the nonlocal DP thresholds ($0.8509\,R_0$ and $2.2109\,R_0$).}
+\label{fig:local}
+\end{figure*}
+
+When infinite-tail Gaussian smearing $g_{R_0}$ is applied to bare point masses, the smeared densities overlap slightly at every finite $d$, with $b_0 = \langle g_{R_0}(\cdot), g_{R_0}(\cdot - \mathbf{d})\rangle = (4\pi R_0^2)^{-3/2} e^{-d^2/(4R_0^2)} > 0$. Minimizing the resulting $2\times 2$ Kossakowski determinant over $W_0 > 0$ by AM-GM (Lean theorem \texttt{CQC-14}) gives entanglement iff
+\begin{equation}
+R_{\mathrm{loc}} \equiv \frac{2 b_2^2}{(a_0 a_4 - b_0 b_4) + \sqrt{(a_0^2 - b_0^2)(a_4^2 - b_4^2)}} > 1.
+\end{equation}
+As Fig.~\ref{fig:local}(b) shows, this overlap-tail window closes sharply at $d = 0.588323\,R_0$ (collinear dipole) and $d = 1.095972\,R_0$ (transversal), confirming that in spatially local CQ gravity, entanglement is strictly an overlapping-smearing effect.
+
+%----------------------------------------------------------------------
+\section{Theorem 2: Universal Geometric Capacity Law and 3D Spherical-Lab Threshold}
+\label{sec:capacity}
+%----------------------------------------------------------------------
+
+Now drop spatial locality of the noise and allow any nonlocal continuous Markovian CQ gravity kernel $D \succeq \gamma_D D_*$ ($\gamma_D \geq 1$), including the minimal-noise DP model $D = D_*$. For bare mass positions confined to $B_1, B_2 \subset \mathbb{R}^3$ and arbitrary smearing kernel $g$, let $W = g * D_* * g$ be the double-smeared gravitational kernel and define the \emph{zero-total-mass gravitational contraction norm}:
+\begin{equation}
+\label{eq:sigma0}
+\sigma_0(B_1, B_2; g) \equiv \sup_{\substack{f_1 \in \mathcal{M}_0(B_1)\setminus\{0\} \\ f_2 \in \mathcal{M}_0(B_2)\setminus\{0\}}} \frac{|\langle f_1, W f_2\rangle|}{\sqrt{\langle f_1, W f_1\rangle \langle f_2, W f_2\rangle}},
+\end{equation}
+which lies in $[0,1]$.
+
+\begin{theorem}[Universal geometric CPPT criterion for nonlocal CQ gravity]
+\label{thm:capacity}
+For any kernel $D \succeq \gamma_D D_*$ ($\gamma_D \geq 1$) and arbitrary smearing $g$:
+\begin{enumerate}
+\item[(a)] If $\sigma_0(B_1, B_2; g) \leq \gamma_D/\sqrt{\gamma_D^2 + 1}$ ($= 1/\sqrt{2} \approx 0.707107$ at $\gamma_D = 1$), then $\mathcal{K}(D) \succeq 0$ on $\mathcal{M}_0(B_1) \oplus \mathcal{M}_0(B_2)$, and the full non-static dynamics~\eqref{eq:full_master} (arbitrary $K$, kinetic recoil, traps, parametric squeezing, cooling baths, active local control, and adaptive LOCC) is strictly CPPT.
+\item[(b)] Conversely, at the saturated boundary $D = \gamma_D D_*$, whenever $\sigma_0(B_1, B_2; g) > \gamma_D/\sqrt{\gamma_D^2 + 1}$, the channel $e^{t\mathcal{L}_{\mathrm{CQ}}}$ is not PPT-preserving for any $t > 0$, and the maximizing modes $(f_1^*, f_2^*)$ immediately generate strictly positive negativity.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $\Delta D \equiv D - \gamma_D D_* \succeq 0$. Under the congruence $S = \operatorname{diag}(I, -I)$,
+\begin{equation}
+\mathcal{K}(D) - \mathcal{K}(\gamma_D D_*) = \frac{1}{\hbar} S \begin{pmatrix} \Delta D_{11} & \Delta D_{12} \\ \Delta D_{21} & \Delta D_{22} \end{pmatrix} S \succeq 0
+\end{equation}
+(Lean theorem \texttt{CQC-06}). At the saturated boundary $D = \gamma_D D_*$, pulling back to bare positions replaces $D_*$ by $W$, giving
+\begin{equation}
+\hbar\,\mathcal{K}(\gamma_D D_*) = \begin{pmatrix} \gamma_D W_{11} & (-\gamma_D + \ii)W_{12} \\ (-\gamma_D - \ii)W_{21} & \gamma_D W_{22} \end{pmatrix}.
+\end{equation}
+Since $W_{11}, W_{22} \succ 0$ on $\mathcal{M}_0$, taking the Schur complement shows $\mathcal{K}(\gamma_D D_*) \succeq 0$ iff
+\begin{align}
+&\gamma_D W_{22} \succeq \frac{\gamma_D^2 + 1}{\gamma_D} W_{21} W_{11}^{-1} W_{12} \nonumber\\
+&\quad \iff \|W_{11}^{-1/2} W_{12} W_{22}^{-1/2}\|_{\mathcal{M}_0} \leq \frac{\gamma_D}{\sqrt{\gamma_D^2 + 1}}
+\end{align}
+(Lean theorem \texttt{CQC-07}). Lemma~\ref{lem:cppt} yields (a), and a negative eigenvalue of $\mathcal{K}(\gamma_D D_*)$ violates complete positivity of $e^{t\mathcal{L}_{\mathrm{CQ}}^{T_2}}$ at first order in $t > 0$, giving (b).
+\end{proof}
+
+Theorem~\ref{thm:capacity} unifies and strictly strengthens earlier static-branch thresholds: for two $K=2$ branches, $\mathcal{M}_0$ is one-dimensional and $\sigma_0 = |b|/\sqrt{a_1 a_2} = 1/\eta$, recovering both Braccini \emph{et al.}'s $K=2$ existence criterion $4\Gamma_1\Gamma_2 - \Gamma_e^2 < \dot{\phi}_e^2$~\cite{Braccini2026} and our static Gaussian CV threshold $\eta < \sqrt{1+\gamma_D^{-2}}$~\cite{Haq2026WP07}, while extending them unconditionally to finite-mass kinetic recoil, time-dependent traps, active local driving, and arbitrary $K$.
+
+Now evaluate Theorem~\ref{thm:capacity} for two disjoint spherical laboratories $B_1, B_2$ of radii $R_1, R_2$ at center separation $D > R_1 + R_2$ in the exact unsmeared Newtonian limit $R_0 = 0$ ($W = G/|\mathbf{x}-\mathbf{y}|$). By Dirichlet's principle in potential theory, among all charge distributions inside $B_a$ sharing fixed exterior multipole moments, the harmonic surface measure on $\partial B_a$ minimizes Coulomb self-energy. Expanding $1/|\mathbf{r}_1 - \mathbf{r}_2|$ in two-center bipolar spherical harmonics~\cite{CarlsonRushbrooke1950} diagonalizes the problem in azimuthal index $m \geq 0$ with normalized cross-matrix elements
+\begin{align}
+\label{eq:bipolar}
+C_{\ell_1 \ell_2}^{(m)} &= (-1)^{\ell_2 + m}\frac{R_1^{\ell_1+1/2} R_2^{\ell_2+1/2}}{D^{\ell_1+\ell_2+1}} \nonumber\\
+&\quad \times \frac{(\ell_1+\ell_2)!}{\sqrt{(\ell_1+m)!(\ell_1-m)!(\ell_2+m)!(\ell_2-m)!}}.
+\end{align}
+(Direct two-dimensional Gauss-Legendre quadrature cross-checks $C_{2,2}^{(0)}$ at $D/R = 2.5$ to error $8.26 \times 10^{-15}$.) When the monopole mode $\ell = 0$ is included (unconstrained total charge), bispherical conformal invariance yields the exact closed-form operator norm
+\begin{equation}
+\label{eq:bisph}
+\sigma_{\mathrm{all}}(R_1, R_2, D) = e^{-\mu/2}, \qquad \cosh\mu = \frac{D^2 - R_1^2 - R_2^2}{2 R_1 R_2},
+\end{equation}
+which matches the singular-value spectrum of Eq.~\eqref{eq:bipolar} across equal and unequal balls up to $R_2/R_1 = 10$ to maximum error $3.33 \times 10^{-16}$. Because $\mathcal{M}_0$ excludes $\ell = 0$, we have $\sigma_0 \leq \sigma_{\mathrm{all}}$ unconditionally, yielding a closed-form sufficient CPPT law for arbitrary unequal spherical laboratories at $R_0 = 0$:
+
+\begin{corollary}[Closed-form spherical-lab CPPT law at $R_0 = 0$]
+\label{cor:balls}
+For any two disjoint spherical laboratories of radii $R_1, R_2$ at center separation $D$, unsmeared ($R_0 = 0$) continuous Markovian CQ gravity with $D \succeq \gamma_D D_*$ is strictly CPPT for all quantum protocols whenever
+\begin{equation}
+\label{eq:unequal_ball}
+D^2 \geq (R_1 + R_2)^2 + \frac{R_1 R_2}{\gamma_D^2(\gamma_D^2 + 1)}.
+\end{equation}
+For equal balls ($R_1 = R_2 = R$) at $\gamma_D = 1$, Eq.~\eqref{eq:unequal_ball} gives $D/R \geq 3/\sqrt{2} = 2.121320$. Enforcing total mass conservation ($\ell \geq 1$) sharpens the exact equal-ball CPPT threshold to
+\begin{equation}
+\frac{D_*}{R} = 2.03582433 \quad (\text{gap } d_* = 0.035824\,R),
+\end{equation}
+and to $D_*/R = 2.00745619$ at $\gamma_D = \sqrt{3}$ and $2.00470401$ at $\gamma_D = 2$.
+\end{corollary}
+
+Figure~\ref{fig:balls}(a) displays both $\sigma_{\mathrm{all}}$ and $\sigma_0$ vs. $D/R$. Figure~\ref{fig:balls}(b) verifies Theorem~\ref{thm:capacity} directly on finite-mass dynamic two-mode Gaussian oscillators (including free fall, harmonic traps, parametric trap modulation $k(t) = k_0 + A\cos(2\omega_0 t)$, and $T = 0$ cooled steady states governed by the continuous Lyapunov equation): every single dynamic protocol gives $E_N \equiv 0$ for $\sigma_0 \leq 1/\sqrt{2}$ and turns on sharply at $\sigma_0 > 1/\sqrt{2}$. Exact Choi-matrix checks of $e^{t\mathcal{L}_{\mathrm{CQ}}^{T_2}}$ on $K = 2$, $K = 3$, and $K = 4$ geometries confirm the exact sign flip at $\sigma_0 = 1/\sqrt{2}$ across every case.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_geometric_capacity_balls.pdf}
+\caption{(a) Exact $R_0 = 0$ gravitational contraction norms for two disjoint 3D spherical laboratories of radius $R$ at center separation $D$: unconstrained bispherical norm $\sigma_{\mathrm{all}} = e^{-\mu/2}$ (dashed, exact to $3.33 \times 10^{-16}$) and mass-conserving norm $\sigma_0$ ($\ell \geq 1$, solid), crossing the $\gamma_D = 1$ CPPT wall $1/\sqrt{2}$ at $D/R = 3/\sqrt{2} = 2.1213$ and $D_*/R = 2.0358$, respectively. (b) Direct numerical verification that finite-mass kinetic recoil, harmonic traps, parametric trap modulation $k(t)$, and $T = 0$ cooled steady states all obey $E_N \equiv 0$ for $\sigma_0 \leq 1/\sqrt{2}$.}
+\label{fig:balls}
+\end{figure*}
+
+%----------------------------------------------------------------------
+\section{Theorem 3: Zero-Smearing ($R_0 = 0$) Entanglement and Bell Nonlocality}
+\label{sec:plates}
+%----------------------------------------------------------------------
+
+Corollary~\ref{cor:balls} immediately explains why previous studies concluded that GME requires macroscopic smearing $R_0 \sim d$. Consider two rigid uniform spheres of radius $R$ at $R_0 = 0$, separated by $d \geq 2R$ and placed in a $K=2$ transversal superposition of shift $L \geq 2R$. By Newton's shell theorem, the self-energy of each sphere is $6G/(5R)$ and the cross-energy between disjoint spheres is $G/r$, giving
+\begin{align}
+\frac{b}{a} &= \frac{1/d - 1/\sqrt{d^2 + L^2}}{6/(5R) - 1/L} \nonumber\\
+&\leq \frac{1/(2R)}{6/(5R)} = \frac{5}{12} = 0.416667 < \frac{1}{\sqrt{2}}
+\end{align}
+(Lean theorem \texttt{CQC-11}). Two non-overlapping spheres can never cross $1/\sqrt{2}$ at $R_0 = 0$.
+
+Breaking spherical compactness destroys that obstruction completely.
+
+\begin{theorem}[Zero-smearing slab entanglement]
+\label{thm:plates}
+For two strictly plane-separated flat slabs of thickness $h$ occupying $x \in [-d/2-h, -d/2]$ and $x \in [+d/2, +d/2+h]$ across vacuum gap $d$ at $R_0 = 0$ ($100\%$ unmodified $1/r^2$ Newtonian gravity), a transverse density modulation $\cos(k_\perp y)$ obeys
+\begin{equation}
+\label{eq:slab_ratio}
+\frac{b}{a} = e^{-k_\perp d} \frac{(1 - e^{-k_\perp h})^2}{2(k_\perp h - 1 + e^{-k_\perp h})} \xrightarrow{k_\perp h \ll 1} e^{-k_\perp(d + 2h/3)},
+\end{equation}
+which approaches $1$ as $k_\perp(d + h) \to 0$ and breaks the CPPT threshold $1/\sqrt{2}$ for every wavelength $\lambda = 2\pi/k_\perp$ exceeding $\lambda_{\min}/d = 18.129$ ($h/d = 0$), $19.335$ ($h/d = 0.1$), $24.107$ ($h/d = 0.5$), and $30.004$ ($h/d = 1.0$).
+\end{theorem}
+
+Because the slabs sit on opposite sides of the plane $x = 0$, a grounded Faraday screen placed on $x = 0$ blocks Casimir and electrostatic forces while leaving the $1/r$ gravitational coupling~\eqref{eq:slab_ratio} untouched.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_zero_smearing_plates_bell.pdf}
+\caption{(a) Strictly plane-separated square plates of width $W$ across vacuum gap $d$ at $R_0 = 0$ ($100\%$ exact $1/r^2$ Newtonian gravity) in a passive $K=2$ transversal shift $L = W$: coupling ratio $b/a$ (left axis) crosses $1/\sqrt{2}$ near $W/d \approx 8$ while touching uniform spheres are locked at $5/12$, generating finite-time concurrence $C_{\max}$ (right axis) up to $0.1126$ at $W/d = 30$. (b) Exact 3D $R_0 = 0$ $K=4$ double-doublet CHSH Bell value $S_{\mathrm{CHSH}}$ for strictly plane-separated thin disks of radius $R$ and thickness $h$, violating $S = 2$ from $R/d = 200$ ($2.0289$) to $R/d = 5000$ ($2.3271$) and persisting at finite thickness $h/d = 0.1$ and $h/d = 0.5$.}
+\label{fig:plates}
+\end{figure*}
+
+Figure~\ref{fig:plates}(a) verifies this directly for two finite $W \times W$ square plates at $R_0 = 0$ in a passive $K=2$ transversal superposition with disjoint branches ($L_{\mathrm{shift}} = W$), computed with exact pixel-averaged $1/r$ self-integrals ($I_{\square} = \frac{4}{3}(1 - \sqrt{2} + 3\operatorname{arcsinh} 1)$): $b/a$ crosses $1/\sqrt{2}$ at $W/d \approx 8$, reaching $b/a = 0.7984$ ($C_{\max} = 0.0329$) at $W/d = 12$, $b/a = 0.8815$ ($C_{\max} = 0.0793$) at $W/d = 20$, and $b/a = 0.9324$ ($C_{\max} = 0.1126$) at $W/d = 30$, approaching the universal $K=2$ ceiling $C_{\max} = 0.162579$~\cite{Haq2026WP07}.
+
+Does atomic and nuclear granularity in a real solid crystal spoil this $R_0 = 0$ continuum plate calculation? No. A solid plate of dimensions $W \times W \times h$ with lattice spacing $a_{\mathrm{lat}}$ contains $N_a = W^2 h / a_{\mathrm{lat}}^3$ atoms of mass $m_a = M/N_a$ and nuclear radius $r_n$. For a shift $L \gg r_n$, the ratio of incoherent nuclear DP self-energy $N_a G m_a^2 / r_n$ to macroscopic continuum self-energy $G M^2 / W$ cancels to the pure geometric ratio (Lean theorem \texttt{CQC-13})
+\begin{equation}
+\frac{U_{\mathrm{grain}}}{U_{\mathrm{cont}}} = \frac{a_{\mathrm{lat}}^3}{W h r_n}.
+\end{equation}
+For a $1\,\mathrm{mm} \times 1\,\mathrm{mm} \times 10\,\mu\mathrm{m}$ crystal plate ($a_{\mathrm{lat}} = 3\,\text{\AA}$, $r_n = 5\,\mathrm{fm}$), $U_{\mathrm{grain}}/U_{\mathrm{cont}} = 5.40 \times 10^{-7} < 10^{-6}$: even with zero ad-hoc gravitational smearing beyond the atomic nucleus itself, nuclear granularity perturbs $b/a$ by less than one part in a million.
+
+Still stronger, combining the flat-disk geometry at $R_0 = 0$ with our four-branch ($K=4$) two-scale double-doublet construction~\cite{Haq2026WP07} produces \emph{Bell nonlocality from a classical gravitational field with zero smearing and 100\% unmodified $1/r^2$ gravity}. Consider two strictly plane-separated Gaussian-profiled flat disks of transverse radius $R$ and thickness $h$ separated by vacuum gap $d$, with exact $R_0 = 0$ potential
+\begin{equation}
+W_{\mathrm{disk}}(\Delta x, \Delta y) = \int_0^\infty \dd k\, \mathcal{F}_h(k, \Delta x)\, e^{-k^2 R^2} J_0(k \Delta y),
+\end{equation}
+where $\mathcal{F}_h(k, 0) = 2(kh - 1 + e^{-kh})/(kh)^2$ and $\mathcal{F}_h(k, d+h) = e^{-k d}[(1-e^{-kh})/(kh)]^2$. Placing each disk in the four-branch double-doublet $y_j \in \{-L-\varepsilon, -L+\varepsilon, +L-\varepsilon, +L+\varepsilon\}$ ($L = 0.012\,R$, $\varepsilon = 0.02\,L$) and evolving under the exact 16-dimensional $R_0 = 0$ DP master equation ($\gamma_D = 1$) violates the CHSH inequality cleanly across both zero and finite thickness [Fig.~\ref{fig:plates}(b), Table~\ref{tab:summary}]: $S_{\mathrm{CHSH}} = 2.0289$ at $R/d = 200$, $2.0871$ at $R/d = 300$, $2.2423$ at $R/d = 1000$, and $2.3271$ at $R/d = 5000$ (approaching the $K=4$ asymptote $1+\sqrt{2} = 2.4142$), and persists at finite slab thickness ($2.0777$ at $R/d = 300, h/d = 0.1$; $2.1445$ at $R/d = 600, h/d = 0.5$; $2.2530$ at $R/d = 1500, h/d = 0.5$).
+
+%----------------------------------------------------------------------
+\section{Breaking the $2.21\,R_0$ and $16\%$ Force-Suppression Bounds with Multi-Branch Arrays}
+\label{sec:wide}
+%----------------------------------------------------------------------
+
+Even if the masses themselves are compact Gaussian-smeared spheres of radius $R_0$, extending their spatial superposition into a wide transverse multi-branch array ($L_\perp \gg d$) breaks both Trillo and Navascu\'es's $2.21\,R_0$ separation cutoff~\cite{TrilloNavascues2025} and Braccini \emph{et al.}'s $16\%$ force-suppression bound~\cite{Braccini2026}. In the continuum transverse plane-wave limit, the exact 2D ratio for $W_{R_0}(k) = (4\pi G/k^2)e^{-k^2 R_0^2}$ is
+\begin{align}
+\frac{I(d, k_\perp)}{I(0, k_\perp)} &= \frac{e^{-k_\perp d}\operatorname{erfc}(k_\perp R_0 - \tfrac{d}{2R_0})}{2\operatorname{erfc}(k_\perp R_0)} \nonumber\\
+&\quad + \frac{e^{k_\perp d}\operatorname{erfc}(k_\perp R_0 + \tfrac{d}{2R_0})}{2\operatorname{erfc}(k_\perp R_0)},
+\end{align}
+which tends to $e^{-k_\perp d} \to 1$ as $k_\perp \to 0$ for \emph{every} fixed $d/R_0 > 0$, crossing $1/\sqrt{2}$ at $\lambda_{\min}/d = 10.72$ ($d = 3\,R_0$), $13.83$ ($d = 5\,R_0$), $16.04$ ($d = 10\,R_0$, where $F_g/F_N = 0.9999999999$), and $17.10$ ($d = 20\,R_0$, $F_g/F_N = 1.0000000000$). Figure~\ref{fig:wide}(a) confirms this on finite 2D $M\times M$ arrays, and direct diagonalization of a 1D $K=25$ array ($L = 100\,R_0$) at $d = 3\,R_0$ ($F_g/F_N = 78.77\%$, nearly $5\times$ above the $16\%$ bound) gives $\sigma_0 = 0.747161 > 1/\sqrt{2}$ and verified logarithmic negativity $E_N = 0.001256$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_wide_array_and_phase_diagram.pdf}
+\caption{(a) Contraction norm $\sigma_0$ for 2D $M\times M$ transverse multi-branch arrays of Gaussian-smeared masses at $d = 3\,R_0$ ($F_g/F_N = 78.8\%$), $d = 5\,R_0$ ($99.4\%$), and $d = 10\,R_0$ ($>99.9999\%$), climbing past $1/\sqrt{2}$ as $L_\perp/d$ increases. (b) Safe spherical-laboratory surface gap $d_*/R$ vs. $\gamma_D$ at $R_0 = 0$ (Corollary~\ref{cor:balls}): above the solid curve, any experiment inside the two balls is strictly CPPT under every continuous Markovian CQ gravity model with $D \succeq \gamma_D D_*$.}
+\label{fig:wide}
+\end{figure*}
+
+%----------------------------------------------------------------------
+\section{Experimental Implications and Verification Suite}
+\label{sec:verify}
+%----------------------------------------------------------------------
+
+\begin{table*}[t]
+\caption{Audited numerical benchmarks from \texttt{verify\_all.py} (\texttt{results.json}, $\gamma_D = 1$ unless noted).}
+\label{tab:summary}
+\begin{ruledtabular}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+Quantity & Verified Value & Method / Notes \\
+\hline
+Local CQ sum-of-squares error & $\leq 1.71 \times 10^{-13}$ & 200 random 12D disjoint vectors; \texttt{CQC-03..04} \\
+Local CQ sharpness ($1/2$-comb, $P=4$) & $c_{\mathrm{crit}} = 0.998398 < 1$ & Generalized eigensolver; approaches $1^-$ \\
+Local CQ + Gaussian $g_{R_0}$ cutoffs & $0.588323\,R_0$ (col.), $1.095972\,R_0$ (tr.) & Brent root-finding; AM-GM \texttt{CQC-14} \\
+Bipolar $C_{2,2}^{(0)}$ error ($D/R=2.5$) & $8.26 \times 10^{-15}$ & 60-pt Gauss-Legendre vs. Eq.~\eqref{eq:bipolar} \\
+Unequal-ball $\sigma_{\mathrm{all}} = e^{-\mu/2}$ error & $\leq 3.33 \times 10^{-16}$ & Tested to $R_2/R_1 = 10$; \texttt{CQC-09..10} \\
+Equal ball-lab CPPT wall ($R_0 = 0$) & $D_*/R = 2.035824$ ($d_* = 0.0358\,R$) & Mass-conserving $\ell \geq 1$; bound $3/\sqrt{2} = 2.1213$ \\
+Touching spheres ceiling ($R_0 = 0$) & $b/a \leq 5/12 = 0.416667$ & Newton shell theorem; \texttt{CQC-11} \\
+$R_0 = 0$ square plates ($W/d=12,20,30$) & $C_{\max} = 0.0329, 0.0793, 0.1126$ & Pixel $1/r$ integral; $b/a = 0.798, 0.882, 0.932$ \\
+Nuclear graininess ($1\,\mathrm{mm}\times 10\,\mu\mathrm{m}$) & $U_{\mathrm{grain}}/U_{\mathrm{cont}} = 5.40 \times 10^{-7}$ & $a_{\mathrm{lat}} = 3\,\text{\AA}$, $r_n = 5\,\mathrm{fm}$; \texttt{CQC-13} \\
+$R_0 = 0$ $K=4$ disk CHSH ($h/d = 0$) & $2.0871$ ($R/d=300$), $2.3271$ ($5000$) & 96-pt Gauss-Legendre; exact 16D DP equation \\
+$R_0 = 0$ $K=4$ finite-$h$ disk CHSH & $2.0777$ ($h/d=0.1$), $2.2530$ ($h/d=0.5$) & $R/d = 300, 1500$, strictly plane-separated \\
+Wide 1D array ($d = 3\,R_0$, $78.8\%$ $F_N$) & $\sigma_0 = 0.747161$, $E_N = 0.001256$ & $K = 25$, $L = 100\,R_0$, exact 625D PT \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+These results give experimentalists a clean design rule for interpreting tabletop gravitational entanglement tests~\cite{Bose2017,Krisnanda2020,Westphal2021,Lee2020} without extra assumptions on kinetic recoil or active control:
+\begin{itemize}
+\item \emph{Against spatially local CQ gravity:} Any experiment with disjoint mass supports ($R_0 = 0$ or compact smearing $d \geq 2 R_0$) that witnesses distillable entanglement or negativity rules out the entire spatially local CQ class unconditionally (Theorem~\ref{thm:local}).
+\item \emph{Against general nonlocal CQ gravity ($D \succeq \gamma_D D_*$):} Confirming $1/r^2$ Newtonian gravity alone does \emph{not} close the nonlocal CQ loophole in high-aspect-ratio planar, disk, or membrane geometries ($W/d \gtrsim 8$ for $K=2$, $R/d \gtrsim 200$ for $K=4$ CHSH). Instead, an experiment cleanly closes all continuous Markovian CQ gravity models either by (i) keeping the two laboratories inside disjoint spheres satisfying $d/R > 0.035824$ [Fig.~\ref{fig:wide}(b), Corollary~\ref{cor:balls}] once $R_0 \ll d$ is established, or (ii) exceeding our geometry-independent passive two-branch correlation ceilings ($C > 0.162579$ or $S_{\mathrm{CHSH}} > 2$)~\cite{Haq2026WP07}.
+\end{itemize}
+
+All numerical checks and Figs.~\ref{fig:local}--\ref{fig:wide} are regenerated deterministically in under 7 seconds by \texttt{tools/\allowbreak cq-gravity-capacity-audit.py} (outputting \texttt{AUDITS/\allowbreak cq-gravity-capacity-audit.json}). Fourteen algebraic theorems (\texttt{CQC-01}--\texttt{CQC-14}) are formalized from scratch in pure Lean~4.36.0 in \texttt{GravitonCert/\allowbreak Studies/\allowbreak CQGravityCapacity.lean} with zero external libraries, zero \texttt{sorryAx}, and zero custom axioms, including inductive complex-vector proofs of the disjoint-support norm law (\texttt{CQC-01}), cross-imaginary cancellation (\texttt{CQC-02}), the exact sum-of-squares identity (\texttt{CQC-03}), and unconditional CPPT positivity (\texttt{CQC-04}). Three open gates remain tracked in \texttt{graviton-cert}: (\texttt{CQC-G1}) upgrading CPPT to full separability preservation (ruling out PPT bound entanglement) for non-Gaussian $K \geq 3$ states, (\texttt{CQC-G2}) non-Markovian or retarded relativistic CQ extensions outside Eq.~\eqref{eq:full_master}, and (\texttt{CQC-G3}) experimental realization of a compact ball-lab GME witness with $d/R > 0.0358$ and $R_0 \ll d$.
+
+\bibliography{paper}
+
+\end{document}

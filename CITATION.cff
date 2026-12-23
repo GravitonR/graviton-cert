@@ -11,8 +11,8 @@ repository-code: "https://github.com/GravitonR/graviton-cert"
 url: "https://gravitonresearch.org"
 doi: "10.5281/zenodo.24570906"
 license: "MIT"
-version: "1.10.0"
-date-released: "2026-12-18"
+version: "1.11.0"
+date-released: "2026-12-22"
 keywords:
   - Lean 4
   - formal verification

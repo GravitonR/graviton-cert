@@ -29,15 +29,15 @@ def check_manifest() -> None:
     assert os.path.exists(manifest_path), "Missing epistemic-manifest.json (run `lake exe graviton-cert` first)"
     data = json.load(open(manifest_path, "r", encoding="utf-8"))
     summary = data["summary"]
-    assert summary["studies_audited"] == 18, f"Expected 18 studies, got {summary['studies_audited']}"
-    assert summary["claims_total"] == 176, f"Expected 176 claims, got {summary['claims_total']}"
-    assert summary["claims_verified"] == 176, f"Expected 176 verified claims, got {summary['claims_verified']}"
+    assert summary["studies_audited"] == 19, f"Expected 19 studies, got {summary['studies_audited']}"
+    assert summary["claims_total"] == 190, f"Expected 190 claims, got {summary['claims_total']}"
+    assert summary["claims_verified"] == 190, f"Expected 190 verified claims, got {summary['claims_verified']}"
     for st in data["studies"]:
         for cl in st["claims"]:
             assert cl["kernel_passed"], f"Claim failed kernel check: {cl['id']}"
             assert not cl["uses_sorry"], f"Claim uses sorryAx: {cl['id']}"
             assert not cl["uses_custom_axiom"], f"Claim uses custom axiom: {cl['id']}"
-    print("[PASS] epistemic-manifest.json: 18 studies, 176/176 kernel-verified (0 sorryAx, 0 custom axioms)")
+    print("[PASS] epistemic-manifest.json: 19 studies, 190/190 kernel-verified (0 sorryAx, 0 custom axioms)")
 
 
 def run_tool_json(script_rel: str) -> dict:
@@ -143,12 +143,30 @@ def check_cq_gravity_audit() -> None:
     print(f"[PASS] AUDITS/cq-gravity-audit.json (K=2 C_max={c_max:.6f}, 10/10 exact 3D CHSH > 2.005, K=4 g=100 -> 1+sqrt2)")
 
 
+def check_cq_gravity_capacity_audit() -> None:
+    p = os.path.join(ROOT, "AUDITS", "cq-gravity-capacity-audit.json")
+    assert os.path.exists(p), "Missing AUDITS/cq-gravity-capacity-audit.json"
+    d = json.load(open(p, "r", encoding="utf-8"))
+    assert d["local_cq"]["random_complex_sos_max_err"] < 1e-11
+    assert all(x["c_crit"] < 1.0 for x in d["local_cq"]["half_period_comb_sharpness"])
+    assert d["local_cq"]["half_period_comb_sharpness"][-1]["c_crit"] > 0.995
+    assert d["ball_and_cppt"]["unequal_ball_bispherical_max_err"] < 1e-13
+    d_star = d["ball_and_cppt"]["equal_ball_thresholds"]["gamma1"]["D_star_over_R"]
+    assert abs(d_star - 2.03582433) < 1e-6
+    assert d["zero_smearing"]["k4_disk_zero_thickness"][-1]["S_CHSH"] > 2.32
+    assert d["zero_smearing"]["k4_disk_finite_thickness"][0]["S_CHSH"] > 2.05
+    assert d["wide_arrays"]["explicit_1d_d3R0_K25"]["E_N_max"] > 1e-3
+    assert os.path.exists(os.path.join(ROOT, "paper", "graviton-working-paper-08.pdf"))
+    print(f"[PASS] AUDITS/cq-gravity-capacity-audit.json (SOS err<1e-11, D*/R={d_star:.6f}, R0=0 K=4 CHSH={d['zero_smearing']['k4_disk_zero_thickness'][-1]['S_CHSH']:.4f})")
+
+
 def main() -> int:
     check_manifest()
     check_offline_auditors()
     check_eeg_analyzer_csv()
     check_pq_guard()
     check_cq_gravity_audit()
+    check_cq_gravity_capacity_audit()
     print("\nALL GRAVITON-CERT AUTOMATED TESTS PASSED.")
     return 0
 
